@@ -10,3 +10,6 @@ configuracion.yml
 # Archivos locales de Power BI
 powerbi/publicar_powerbi.log
 powerbi/*_respaldo.pbix
+
+# Informe de la entrega: se entrega aparte, no va en el repositorio
+informe/

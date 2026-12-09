@@ -50,8 +50,7 @@ Los resultados se ven en un reporte de **Power BI**.
 │   ├── transformar.py          T: limpia, une y calcula las medidas
 │   ├── cargar.py               L: crea, vacía y llena la bodega
 │   └── utilidades.py           verificación y detección de datos nuevos
-├── powerbi/                    reporte de Power BI (.pbix y proyecto .pbip)
-└── informe/                    informe de la entrega (PDF) y consultas que lo respaldan
+└── powerbi/                    reporte de Power BI (.pbix y proyecto .pbip)
 ```
 
 ## Modelo de la bodega
@@ -72,5 +71,3 @@ Los resultados se ven en un reporte de **Power BI**.
 | `dim_moneda` | 105 | una moneda |
 
 **Medidas** (en los dos hechos): `cantidad`, `precio_unitario`, `monto_extendido`, `porcentaje_descuento`, `monto_descuento`, `costo_estandar_producto`, `costo_total_producto`, `monto_venta`, `impuesto` y `flete`.
-
-El informe completo, con los diagramas de estrella y la verificación, está en [informe/informe_entrega3.pdf](informe/informe_entrega3.pdf).

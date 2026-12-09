@@ -177,9 +177,70 @@ CREATE TABLE IF NOT EXISTS dim_moneda (
     fecha_carga          DATE
 );
 
+-- Tabla auxiliar: todas las lineas de pedido (Internet y revendedores) juntas.
+-- Es el paso previo al hecho, como trans_servicio en la guia de clase
+CREATE TABLE IF NOT EXISTS trans_venta (
+    -- Llave subrogada de cada linea de pedido
+    key_trans_venta      SERIAL PRIMARY KEY,
+    -- Numero del pedido (SalesOrderNumber)
+    numero_pedido        VARCHAR(25),
+    -- Numero de la linea dentro del pedido (1, 2, 3...)
+    numero_linea         INTEGER,
+    -- internet o revendedor (sale de OnlineOrderFlag)
+    canal                VARCHAR(20),
+    -- Numero de revision del pedido
+    numero_revision      INTEGER,
+    -- Numero de guia del envio
+    numero_guia          VARCHAR(25),
+    -- Numero de la orden de compra del cliente
+    numero_orden_compra  VARCHAR(25),
+    -- Dia en que se hizo el pedido
+    fecha_pedido         DATE,
+    -- Dia en que vence el pedido
+    fecha_vencimiento    DATE,
+    -- Dia en que se envio el pedido
+    fecha_envio          DATE,
+    -- Codigo natural del producto (ProductID)
+    id_producto          INTEGER,
+    -- Codigo natural del cliente (CustomerID)
+    id_cliente           INTEGER,
+    -- Codigo natural de la tienda (StoreID; vacio en Internet)
+    id_revendedor        INTEGER,
+    -- Codigo natural del vendedor (SalesPersonID; vacio en Internet)
+    id_empleado          INTEGER,
+    -- Codigo natural de la promocion (SpecialOfferID)
+    id_promocion         INTEGER,
+    -- Codigo natural del territorio (TerritoryID)
+    id_territorio        INTEGER,
+    -- Moneda del pedido (USD si no tiene tasa de cambio)
+    codigo_moneda        VARCHAR(3),
+    -- Cantidad de unidades (OrderQty)
+    cantidad             INTEGER,
+    -- Precio unitario (UnitPrice)
+    precio_unitario      NUMERIC(19,4),
+    -- Porcentaje de descuento (UnitPriceDiscount)
+    porcentaje_descuento NUMERIC(10,4),
+    -- Valor de la linea despues del descuento (LineTotal)
+    monto_linea          NUMERIC(38,6),
+    -- Costo estandar vigente en la fecha del pedido
+    costo_estandar       NUMERIC(19,4),
+    -- Subtotal, impuesto y flete de todo el pedido
+    subtotal_pedido      NUMERIC(19,4),
+    -- Impuesto de todo el pedido (TaxAmt)
+    impuesto_pedido      NUMERIC(19,4),
+    -- Flete de todo el pedido (Freight)
+    flete_pedido         NUMERIC(19,4),
+    -- Columna de control
+    fecha_carga          DATE,
+    -- Una misma linea de pedido no puede repetirse
+    UNIQUE (numero_pedido, numero_linea)
+);
+
 -- Hecho ventas por Internet: una fila por linea de pedido
 CREATE TABLE IF NOT EXISTS hecho_ventas_internet (
     key_hecho_ventas_internet SERIAL PRIMARY KEY,
+    -- Linea de trans_venta de la que viene esta fila
+    key_trans_venta        INTEGER REFERENCES trans_venta(key_trans_venta),
     key_dim_producto       INTEGER REFERENCES dim_producto(key_dim_producto),
     -- Dimension de rol: la fecha se usa tres veces
     key_fecha_pedido       INTEGER REFERENCES dim_fecha(key_dim_fecha),
@@ -213,6 +274,8 @@ CREATE TABLE IF NOT EXISTS hecho_ventas_internet (
 -- Hecho ventas a revendedores: una fila por linea de pedido
 CREATE TABLE IF NOT EXISTS hecho_ventas_revendedor (
     key_hecho_ventas_revendedor SERIAL PRIMARY KEY,
+    -- Linea de trans_venta de la que viene esta fila
+    key_trans_venta        INTEGER REFERENCES trans_venta(key_trans_venta),
     key_dim_producto       INTEGER REFERENCES dim_producto(key_dim_producto),
     key_fecha_pedido       INTEGER REFERENCES dim_fecha(key_dim_fecha),
     key_fecha_vencimiento  INTEGER REFERENCES dim_fecha(key_dim_fecha),

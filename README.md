@@ -41,13 +41,13 @@ Los resultados se ven en un reporte de **Power BI**.
 ```
 ├── configuracion.ejemplo.yml   plantilla de las conexiones
 ├── requisitos.txt              librerías
-├── crear_tablas.sql            tablas de la bodega (8 dimensiones + 2 hechos)
+├── crear_tablas.sql            tablas de la bodega (8 dimensiones, trans_venta y 2 hechos)
 ├── principal.py                ejecuta el ETL en orden
 ├── validar_contra_dw.py        compara con AdventureWorksDW2025
 ├── etl/
 │   ├── conexion.py             lee la configuración y conecta a las bases
 │   ├── extraer.py              E: lee las tablas del origen
-│   ├── transformar.py          T: limpia, une y calcula las medidas
+│   ├── transformar.py          T: dimensiones, trans_venta y los dos hechos
 │   ├── cargar.py               L: crea, vacía y llena la bodega
 │   └── utilidades.py           verificación y detección de datos nuevos
 └── powerbi/                    reporte de Power BI (.pbix y proyecto .pbip)
@@ -61,6 +61,7 @@ Los resultados se ven en un reporte de **Power BI**.
 |---|---|---|
 | `hecho_ventas_internet` | 60.398 | una línea de un pedido por Internet |
 | `hecho_ventas_revendedor` | 60.919 | una línea de un pedido de un revendedor |
+| `trans_venta` (auxiliar) | 121.317 | una línea de pedido de cualquiera de los dos canales, con los códigos del origen; los hechos se arman a partir de ella |
 | `dim_fecha` | 1.139 | un día (rol: pedido, vencimiento y envío) |
 | `dim_producto` | 504 | un producto, con subcategoría y categoría |
 | `dim_cliente` | 18.484 | una persona que compra por Internet |

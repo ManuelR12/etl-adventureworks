@@ -13,14 +13,17 @@ from datetime import date
 # Funciones de ayuda
 # ------------------------------------------------------------
 
+# Quita espacios sobrantes y cambia los textos vacios o nulos por un texto fijo
 def limpiar_textos(tabla, texto_vacio):
     # Copia para no modificar la tabla original
     tabla = tabla.copy()
     # Columnas de texto de la tabla
     columnas_texto = tabla.select_dtypes(include=["object", "string"]).columns
+    # Recorre cada columna de texto
     for columna in columnas_texto:
         # Solo se limpian las columnas que de verdad tienen texto (no fechas ni numeros)
         if not tabla[columna].map(lambda v: isinstance(v, str) or pd.isna(v)).all():
+            # Si la columna tiene otra cosa, pasa a la siguiente
             continue
         # Quita espacios a los extremos ("R " -> "R")
         tabla[columna] = tabla[columna].str.strip()
@@ -28,37 +31,47 @@ def limpiar_textos(tabla, texto_vacio):
         tabla[columna] = tabla[columna].replace("", texto_vacio)
         # Cambia los nulos por el mismo texto fijo
         tabla[columna] = tabla[columna].fillna(texto_vacio)
+    # Devuelve la tabla limpia
     return tabla
 
 
+# Agrega la columna de control con la fecha de hoy
 def agregar_fecha_carga(tabla):
     # Columna de control: el dia en que se carga el registro
     tabla["fecha_carga"] = date.today()
+    # Devuelve la tabla con la columna nueva
     return tabla
 
 
+# Convierte <Etiqueta>valor</Etiqueta> en un diccionario {Etiqueta: valor}
 def leer_xml(texto):
-    # Convierte <Etiqueta>valor</Etiqueta> en un diccionario {Etiqueta: valor}
+    # Si no hay texto (nulo), no hay datos
     if not isinstance(texto, str):
+        # Devuelve un diccionario vacio
         return {}
+    # Busca cada etiqueta con su valor y arma el diccionario
     return {m.group(1): m.group(2) for m in re.finditer(r"<(\w+)>([^<]*)</\1>", texto)}
 
 
+# Convierte una columna XML en columnas normales (una por etiqueta)
 def expandir_xml(tabla, columna):
-    # Convierte la columna XML en columnas normales (una por etiqueta)
+    # Una fila de datos por cada texto XML, con el mismo indice de la tabla
     datos = pd.DataFrame([leer_xml(t) for t in tabla[columna]], index=tabla.index)
+    # Quita la columna XML y pega las columnas nuevas a la derecha
     return pd.concat([tabla.drop(columns=[columna]), datos], axis=1)
 
 
+# Convierte a fecha (sin hora) y deja vacio lo que no sea fecha
 def a_fecha(columna):
-    # Convierte a fecha (sin hora) y deja vacio lo que no sea fecha.
     # Las fechas del XML vienen como "1961-02-23Z": se quita la Z final
     columna = columna.map(lambda v: v.rstrip("Z") if isinstance(v, str) else v)
+    # Convierte a fecha de pandas y se queda solo con el dia
     return pd.to_datetime(columna, errors="coerce", format="ISO8601").dt.date
 
 
+# Convierte a entero que admite vacios (Int64)
 def a_entero(columna):
-    # Convierte a entero que admite vacios (Int64)
+    # to_numeric pasa el texto a numero; lo que no es numero queda vacio
     return pd.to_numeric(columna, errors="coerce").astype("Int64")
 
 
@@ -66,27 +79,39 @@ def a_entero(columna):
 # Geografia (se usa dentro de cliente y revendedor)
 # ------------------------------------------------------------
 
+# Devuelve una fila por persona o tienda con su direccion, ciudad, estado y pais
 def armar_direcciones(tablas, tipo_direccion):
-    # Relacion entre persona/tienda y direccion, solo del tipo pedido
-    # (2 = casa, para clientes; 3 = oficina principal, para tiendas)
+    # Relacion entre persona/tienda y direccion
     relacion = tablas["Person.BusinessEntityAddress"]
+    # Solo el tipo pedido (2 = casa, para clientes; 3 = oficina principal, para tiendas)
     relacion = relacion[relacion["AddressTypeID"] == tipo_direccion]
     # Una sola direccion por persona o tienda
     relacion = relacion.drop_duplicates(subset="BusinessEntityID")
-    # Direccion -> estado -> pais
+    # Cada relacion recibe los datos de su direccion
     direcciones = relacion.merge(tablas["Person.Address"], on="AddressID", how="left",
+                                 # (continuacion) cada direccion aparece una vez
                                  validate="many_to_one")
+    # Estados, con su nombre renombrado
     estados = tablas["Person.StateProvince"].rename(columns={"Name": "estado_provincia"})
+    # Cada direccion recibe su estado
     direcciones = direcciones.merge(estados, on="StateProvinceID", how="left",
+                                    # (continuacion) cada estado aparece una vez
                                     validate="many_to_one")
+    # Paises, con su nombre renombrado
     paises = tablas["Person.CountryRegion"].rename(columns={"Name": "pais"})
+    # Cada direccion recibe su pais
     direcciones = direcciones.merge(paises, on="CountryRegionCode", how="left",
+                                    # (continuacion) cada pais aparece una vez
                                     validate="many_to_one")
-    # Junta las dos lineas de la direccion en una sola
+    # La segunda linea de la direccion, vacia si no hay
     linea2 = direcciones["AddressLine2"].fillna("")
+    # Junta las dos lineas de la direccion en una sola
     direcciones["direccion"] = (direcciones["AddressLine1"] + " " + linea2).str.strip()
+    # Nombres en espanol
     direcciones = direcciones.rename(columns={"City": "ciudad", "PostalCode": "codigo_postal"})
+    # Devuelve solo las columnas que usan las dimensiones
     return direcciones[["BusinessEntityID", "direccion", "ciudad", "codigo_postal",
+                        # (continuacion de la lista de columnas)
                         "estado_provincia", "pais"]]
 
 
@@ -94,223 +119,397 @@ def armar_direcciones(tablas, tipo_direccion):
 # Dimensiones
 # ------------------------------------------------------------
 
+# dim_producto: producto con subcategoria, categoria y modelo en una sola tabla
 def transformar_productos(tablas):
+    # Copia de la tabla de productos
     productos = tablas["Production.Product"].copy()
-    # Subcategoria -> categoria -> modelo
+    # Subcategorias, con su nombre renombrado
     subcategorias = tablas["Production.ProductSubcategory"].rename(
+        # (continuacion) nombre de la subcategoria
         columns={"Name": "subcategoria"})
+    # Categorias, con su nombre renombrado
     categorias = tablas["Production.ProductCategory"].rename(columns={"Name": "categoria"})
+    # Modelos, con su nombre renombrado
     modelos = tablas["Production.ProductModel"].rename(columns={"Name": "modelo"})
+    # Cada producto recibe su subcategoria
     productos = productos.merge(subcategorias, on="ProductSubcategoryID", how="left",
+                                # (continuacion) cada subcategoria aparece una vez
                                 validate="many_to_one")
+    # Cada producto recibe su categoria
     productos = productos.merge(categorias, on="ProductCategoryID", how="left",
+                                # (continuacion) cada categoria aparece una vez
                                 validate="many_to_one")
+    # Cada producto recibe su modelo
     productos = productos.merge(modelos, on="ProductModelID", how="left",
+                                # (continuacion) cada modelo aparece una vez
                                 validate="many_to_one")
-    # Los codigos de una letra se traducen a texto que se entienda en los reportes
+    # Traduccion de la linea del producto (codigo de una letra)
     lineas = {"R": "Ruta", "M": "Montaña", "T": "Turismo", "S": "Estándar"}
+    # Traduccion de la clase
     clases = {"H": "Alta", "M": "Media", "L": "Baja"}
+    # Traduccion del estilo
     estilos = {"W": "Mujer", "M": "Hombre", "U": "Unisex"}
+    # Linea en texto que se entienda en los reportes
     productos["linea"] = productos["ProductLine"].str.strip().map(lineas)
+    # Clase en texto
     productos["clase"] = productos["Class"].str.strip().map(clases)
+    # Estilo en texto
     productos["estilo"] = productos["Style"].str.strip().map(estilos)
     # Estado: si ya tiene fecha de fin de venta, esta descontinuado
     productos["estado"] = productos["SellEndDate"].isna().map(
+        # (continuacion) sin fecha de fin es Actual
         {True: "Actual", False: "Descontinuado"})
+    # Nombres en espanol
     productos = productos.rename(columns={
+        # Codigos y nombre
         "ProductID": "id_producto", "ProductNumber": "numero_producto", "Name": "nombre",
+        # Color, talla, costo y precio
         "Color": "color", "Size": "talla", "StandardCost": "costo_estandar",
+        # Precio de lista, peso y unidad de peso
         "ListPrice": "precio_lista", "Weight": "peso", "WeightUnitMeasureCode": "unidad_peso",
+        # Dias de fabricacion y si se fabrica en la empresa
         "DaysToManufacture": "dias_fabricacion", "MakeFlag": "se_fabrica",
+    # Cierra el diccionario de nombres
     })
+    # Fecha en que se empezo a vender
     productos["fecha_inicio_venta"] = a_fecha(productos["SellStartDate"])
+    # Fecha en que se dejo de vender
     productos["fecha_fin_venta"] = a_fecha(productos["SellEndDate"])
+    # Columnas de la dimension, en el orden de crear_tablas.sql
     columnas = ["id_producto", "numero_producto", "nombre", "color", "talla", "linea",
+                # (continuacion de la lista de columnas)
                 "clase", "estilo", "modelo", "subcategoria", "categoria", "costo_estandar",
+                # (continuacion de la lista de columnas)
                 "precio_lista", "peso", "unidad_peso", "dias_fabricacion", "se_fabrica",
+                # (continuacion de la lista de columnas)
                 "fecha_inicio_venta", "fecha_fin_venta", "estado"]
+    # Los textos vacios quedan como "No aplica" (por ejemplo, productos sin subcategoria)
     dim_producto = limpiar_textos(productos[columnas], "No aplica")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_producto)
 
 
+# dim_cliente: personas que compran por Internet
 def transformar_clientes(tablas, tablas_geografia):
+    # Copia de la tabla de clientes
     clientes = tablas["Sales.Customer"].copy()
     # Los clientes de Internet son personas: tienen PersonID y no tienen tienda
     clientes = clientes[clientes["PersonID"].notna() & clientes["StoreID"].isna()]
+    # Personas, con su codigo renombrado para unir
     personas = tablas["Person.Person"].rename(columns={"BusinessEntityID": "PersonID"})
+    # Cada cliente recibe los datos de su persona
     clientes = clientes.merge(personas, on="PersonID", how="left", validate="one_to_one")
-    # Correo y telefono (uno por persona)
+    # Un correo por persona
     correos = tablas["Person.EmailAddress"].drop_duplicates(subset="BusinessEntityID")
+    # Nombres para unir con el cliente
     correos = correos.rename(columns={"BusinessEntityID": "PersonID", "EmailAddress": "correo"})
+    # Un telefono por persona
     telefonos = tablas["Person.PersonPhone"].drop_duplicates(subset="BusinessEntityID")
+    # Nombres para unir con el cliente
     telefonos = telefonos.rename(columns={"BusinessEntityID": "PersonID",
+                                          # (continuacion) el telefono
                                           "PhoneNumber": "telefono"})
+    # Cada cliente recibe su correo
     clientes = clientes.merge(correos, on="PersonID", how="left", validate="one_to_one")
+    # Cada cliente recibe su telefono
     clientes = clientes.merge(telefonos, on="PersonID", how="left", validate="one_to_one")
     # Direccion de la casa (tipo 2)
     direcciones = armar_direcciones(tablas_geografia, 2).rename(
+        # (continuacion) codigo renombrado para unir
         columns={"BusinessEntityID": "PersonID"})
+    # Cada cliente recibe su direccion
     clientes = clientes.merge(direcciones, on="PersonID", how="left", validate="one_to_one")
     # La demografia viene en XML: se convierte en columnas
     clientes = expandir_xml(clientes, "Demographics")
-    # Traducciones de los codigos y categorias
+    # Estado civil en texto
     clientes["estado_civil"] = clientes["MaritalStatus"].map({"M": "Casado", "S": "Soltero"})
+    # Genero en texto
     clientes["genero"] = clientes["Gender"].map({"M": "Masculino", "F": "Femenino"})
+    # Traduccion del nivel de educacion
     educacion = {"Bachelors": "Pregrado", "Graduate Degree": "Posgrado",
+                 # (continuacion de las traducciones)
                  "Partial College": "Universidad incompleta", "High School": "Bachillerato",
+                 # (continuacion de las traducciones)
                  "Partial High School": "Bachillerato incompleto"}
+    # Educacion en espanol
     clientes["educacion"] = clientes["Education"].str.strip().map(educacion)
+    # Traduccion de la ocupacion
     ocupacion = {"Professional": "Profesional", "Skilled Manual": "Técnico",
+                 # (continuacion de las traducciones)
                  "Management": "Directivo", "Clerical": "Administrativo",
+                 # (continuacion de las traducciones)
                  "Manual": "Operario"}
+    # Ocupacion en espanol
     clientes["ocupacion"] = clientes["Occupation"].str.strip().map(ocupacion)
+    # Ingreso anual (el rango mas alto se traduce)
     clientes["ingreso_anual"] = clientes["YearlyIncome"].replace(
+        # (continuacion) traduccion del rango mas alto
         {"greater than 100000": "Más de 100000"})
+    # Distancia al trabajo en millas
     clientes["distancia_trabajo"] = clientes["CommuteDistance"].str.replace("Miles", "millas")
+    # Si tiene vivienda propia (verdadero o falso)
     clientes["propietario_vivienda"] = clientes["HomeOwnerFlag"].map({"1": True, "0": False})
+    # Total de hijos como entero
     clientes["total_hijos"] = a_entero(clientes["TotalChildren"])
+    # Hijos que viven en la casa como entero
     clientes["hijos_en_casa"] = a_entero(clientes["NumberChildrenAtHome"])
+    # Carros como entero
     clientes["carros"] = a_entero(clientes["NumberCarsOwned"])
+    # Fecha de nacimiento como fecha
     clientes["fecha_nacimiento"] = a_fecha(clientes["BirthDate"])
+    # Fecha de la primera compra como fecha
     clientes["fecha_primera_compra"] = a_fecha(clientes["DateFirstPurchase"])
+    # Nombre y apellido juntos
     clientes["nombre_completo"] = clientes["FirstName"] + " " + clientes["LastName"]
+    # Nombres en espanol
     clientes = clientes.rename(columns={
+        # Codigos y titulo
         "CustomerID": "id_cliente", "AccountNumber": "numero_cuenta", "Title": "titulo",
+        # Nombres y apellido
         "FirstName": "nombre", "MiddleName": "segundo_nombre", "LastName": "apellido"})
+    # Columnas de la dimension, en el orden de crear_tablas.sql
     columnas = ["id_cliente", "numero_cuenta", "titulo", "nombre", "segundo_nombre",
+                # (continuacion de la lista de columnas)
                 "apellido", "nombre_completo", "correo", "telefono", "fecha_nacimiento",
+                # (continuacion de la lista de columnas)
                 "estado_civil", "genero", "ingreso_anual", "total_hijos", "hijos_en_casa",
+                # (continuacion de la lista de columnas)
                 "educacion", "ocupacion", "propietario_vivienda", "carros",
+                # (continuacion de la lista de columnas)
                 "distancia_trabajo", "fecha_primera_compra", "direccion", "ciudad",
+                # (continuacion de la lista de columnas)
                 "codigo_postal", "estado_provincia", "pais"]
+    # Los textos vacios quedan como "Sin dato"
     dim_cliente = limpiar_textos(clientes[columnas], "Sin dato")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_cliente)
 
 
+# dim_revendedor: tiendas que compran a Adventure Works
 def transformar_revendedores(tablas, tablas_geografia):
+    # Copia de la tabla de tiendas
     tiendas = tablas["Sales.Store"].copy()
     # Direccion de la oficina principal (tipo 3)
     direcciones = armar_direcciones(tablas_geografia, 3)
+    # Cada tienda recibe su direccion
     tiendas = tiendas.merge(direcciones, on="BusinessEntityID", how="left",
+                            # (continuacion) una direccion por tienda
                             validate="one_to_one")
-    # La encuesta de la tienda viene en XML
+    # La encuesta de la tienda viene en XML: se convierte en columnas
     tiendas = expandir_xml(tiendas, "Demographics")
+    # Traduccion del tipo de negocio
     tipos = {"BM": "Revendedor de valor agregado", "BS": "Tienda especializada",
+             # (continuacion de las traducciones)
              "OS": "Bodega mayorista"}
+    # Traduccion de la especialidad
     especialidades = {"Road": "Ruta", "Mountain": "Montaña", "Touring": "Turismo"}
+    # Tipo de negocio en espanol
     tiendas["tipo_negocio"] = tiendas["BusinessType"].map(tipos)
+    # Especialidad en espanol
     tiendas["especialidad"] = tiendas["Specialty"].map(especialidades)
+    # Anio de apertura como entero
     tiendas["anio_apertura"] = a_entero(tiendas["YearOpened"])
+    # Ventas anuales como numero
     tiendas["ventas_anuales"] = pd.to_numeric(tiendas["AnnualSales"], errors="coerce")
+    # Ingresos anuales como numero
     tiendas["ingresos_anuales"] = pd.to_numeric(tiendas["AnnualRevenue"], errors="coerce")
+    # Pies cuadrados como entero
     tiendas["pies_cuadrados"] = a_entero(tiendas["SquareFeet"])
+    # Numero de empleados como entero
     tiendas["numero_empleados"] = a_entero(tiendas["NumberEmployees"])
+    # Nombres en espanol
     tiendas = tiendas.rename(columns={"BusinessEntityID": "id_revendedor", "Name": "nombre",
+                                      # (continuacion) banco y marcas
                                       "BankName": "banco", "Brands": "marcas",
+                                      # (continuacion) si vende por Internet
                                       "Internet": "internet"})
+    # Columnas de la dimension, en el orden de crear_tablas.sql
     columnas = ["id_revendedor", "nombre", "tipo_negocio", "especialidad", "anio_apertura",
+                # (continuacion de la lista de columnas)
                 "ventas_anuales", "ingresos_anuales", "banco", "pies_cuadrados",
+                # (continuacion de la lista de columnas)
                 "numero_empleados", "marcas", "internet", "direccion", "ciudad",
+                # (continuacion de la lista de columnas)
                 "codigo_postal", "estado_provincia", "pais"]
+    # Los textos vacios quedan como "Sin dato"
     dim_revendedor = limpiar_textos(tiendas[columnas], "Sin dato")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_revendedor)
 
 
+# dim_empleado: empleados, y si son vendedores, su territorio, cuota y comision
 def transformar_empleados(tablas):
+    # Copia de la tabla de empleados
     empleados = tablas["HumanResources.Employee"].copy()
+    # Nombre y apellido de cada persona
     personas = tablas["Person.Person"][["BusinessEntityID", "FirstName", "LastName"]]
+    # Cada empleado recibe su nombre
     empleados = empleados.merge(personas, on="BusinessEntityID", how="left",
+                                # (continuacion) una persona por empleado
                                 validate="one_to_one")
-    # Si el empleado es vendedor, trae su territorio, cuota y comision
+    # Vendedores
     vendedores = tablas["Sales.SalesPerson"]
+    # Territorios, con su nombre renombrado
     territorios = tablas["Sales.SalesTerritory"][["TerritoryID", "Name"]].rename(
+        # (continuacion) nombre del territorio del vendedor
         columns={"Name": "territorio_vendedor"})
+    # Cada vendedor recibe el nombre de su territorio
     vendedores = vendedores.merge(territorios, on="TerritoryID", how="left",
+                                  # (continuacion) cada territorio aparece una vez
                                   validate="many_to_one")
+    # Cada empleado recibe sus datos de vendedor (si lo es)
     empleados = empleados.merge(vendedores, on="BusinessEntityID", how="left",
+                                # (continuacion) indicator dice si encontro pareja
                                 validate="one_to_one", indicator=True)
+    # Es vendedor si aparecio en la tabla de vendedores
     empleados["es_vendedor"] = empleados["_merge"] == "both"
+    # Estado civil en texto
     empleados["estado_civil"] = empleados["MaritalStatus"].map({"M": "Casado", "S": "Soltero"})
+    # Genero en texto
     empleados["genero"] = empleados["Gender"].map({"M": "Masculino", "F": "Femenino"})
+    # Nombre y apellido juntos
     empleados["nombre_completo"] = empleados["FirstName"] + " " + empleados["LastName"]
+    # Fecha de nacimiento como fecha
     empleados["fecha_nacimiento"] = a_fecha(empleados["BirthDate"])
+    # Fecha de contratacion como fecha
     empleados["fecha_contratacion"] = a_fecha(empleados["HireDate"])
+    # Nombres en espanol
     empleados = empleados.rename(columns={
+        # Codigos
         "BusinessEntityID": "id_empleado", "NationalIDNumber": "numero_identificacion",
+        # Nombre, apellido y cargo
         "FirstName": "nombre", "LastName": "apellido", "JobTitle": "cargo",
+        # Cuota y comision del vendedor
         "SalesQuota": "cuota_ventas", "CommissionPct": "porcentaje_comision"})
-    # El territorio del vendedor queda "No aplica" si no es vendedor o no tiene territorio
+    # Columnas de la dimension, en el orden de crear_tablas.sql
     columnas = ["id_empleado", "numero_identificacion", "nombre", "apellido",
+                # (continuacion de la lista de columnas)
                 "nombre_completo", "cargo", "fecha_nacimiento", "estado_civil", "genero",
+                # (continuacion de la lista de columnas)
                 "fecha_contratacion", "es_vendedor", "territorio_vendedor", "cuota_ventas",
+                # (continuacion de la lista de columnas)
                 "porcentaje_comision"]
+    # El territorio queda "No aplica" si no es vendedor o no tiene territorio
     dim_empleado = limpiar_textos(empleados[columnas], "No aplica")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_empleado)
 
 
+# dim_territorio: territorios de venta con su pais y grupo
 def transformar_territorios(tablas):
+    # Copia de la tabla de territorios
     territorios = tablas["Sales.SalesTerritory"].copy()
+    # Paises, con su nombre renombrado
     paises = tablas["Person.CountryRegion"].rename(columns={"Name": "pais"})
+    # Cada territorio recibe su pais
     territorios = territorios.merge(paises, on="CountryRegionCode", how="left",
+                                    # (continuacion) cada pais aparece una vez
                                     validate="many_to_one")
+    # Traduccion del grupo
     grupos = {"North America": "Norteamérica", "Europe": "Europa", "Pacific": "Pacífico"}
+    # Grupo en espanol
     territorios["grupo"] = territorios["Group"].map(grupos)
+    # Nombres en espanol
     territorios = territorios.rename(columns={"TerritoryID": "id_territorio",
+                                              # (continuacion) nombre de la region
                                               "Name": "region"})
+    # Columnas de la dimension; los textos vacios quedan como "Sin dato"
     dim_territorio = limpiar_textos(
+        # (continuacion) columnas de la dimension
         territorios[["id_territorio", "region", "pais", "grupo"]], "Sin dato")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_territorio)
 
 
+# dim_promocion: ofertas especiales
 def transformar_promociones(promociones):
+    # Nombres en espanol
     promociones = promociones.rename(columns={
+        # Codigo, descripcion y descuento
         "SpecialOfferID": "id_promocion", "Description": "descripcion",
+        # Descuento, tipo y categoria
         "DiscountPct": "porcentaje_descuento", "Type": "tipo", "Category": "categoria",
+        # Cantidades minima y maxima
         "MinQty": "cantidad_minima", "MaxQty": "cantidad_maxima"})
+    # Fecha de inicio como fecha
     promociones["fecha_inicio"] = a_fecha(promociones["StartDate"])
+    # Fecha de fin como fecha
     promociones["fecha_fin"] = a_fecha(promociones["EndDate"])
+    # Cantidad maxima como entero (puede venir vacia)
     promociones["cantidad_maxima"] = a_entero(promociones["cantidad_maxima"])
+    # Columnas de la dimension, en el orden de crear_tablas.sql
     columnas = ["id_promocion", "descripcion", "porcentaje_descuento", "tipo", "categoria",
+                # (continuacion de la lista de columnas)
                 "fecha_inicio", "fecha_fin", "cantidad_minima", "cantidad_maxima"]
+    # Los textos vacios quedan como "Sin dato"
     dim_promocion = limpiar_textos(promociones[columnas], "Sin dato")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_promocion)
 
 
+# dim_moneda: codigo y nombre de cada moneda
 def transformar_monedas(monedas):
+    # Nombres en espanol
     monedas = monedas.rename(columns={"CurrencyCode": "codigo_moneda", "Name": "nombre"})
+    # Los textos vacios quedan como "Sin dato"
     dim_moneda = limpiar_textos(monedas[["codigo_moneda", "nombre"]], "Sin dato")
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_moneda)
 
 
+# dim_fecha: un registro por cada dia entre dos fechas (no se lee de la base)
 def crear_dim_fecha(fecha_inicio, fecha_fin):
     # Todos los dias entre la primera y la ultima fecha de las ventas
     dias = pd.date_range(start=fecha_inicio, end=fecha_fin, freq="D")
+    # Una tabla con una fila por dia
     dim_fecha = pd.DataFrame({"fecha": dias})
+    # Anio
     dim_fecha["anio"] = dim_fecha["fecha"].dt.year
+    # Mes (1 a 12)
     dim_fecha["mes"] = dim_fecha["fecha"].dt.month
+    # Dia del mes
     dim_fecha["dia"] = dim_fecha["fecha"].dt.day
+    # Trimestre (1 a 4)
     dim_fecha["trimestre"] = dim_fecha["fecha"].dt.quarter
+    # Semestre (1 o 2)
     dim_fecha["semestre"] = (dim_fecha["mes"] > 6).astype(int) + 1
+    # Dia de la semana (0 = lunes ... 6 = domingo)
     dim_fecha["dia_semana"] = dim_fecha["fecha"].dt.weekday
+    # Nombres de los meses en espanol
     meses = {1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril", 5: "Mayo", 6: "Junio",
+             # (continuacion de los meses)
              7: "Julio", 8: "Agosto", 9: "Septiembre", 10: "Octubre", 11: "Noviembre",
+             # (continuacion de los meses)
              12: "Diciembre"}
+    # Nombres de los dias en espanol
     dias_semana = {0: "Lunes", 1: "Martes", 2: "Miércoles", 3: "Jueves", 4: "Viernes",
+                   # (continuacion de los dias)
                    5: "Sábado", 6: "Domingo"}
+    # Nombre del mes
     dim_fecha["nombre_mes"] = dim_fecha["mes"].map(meses)
+    # Nombre del dia
     dim_fecha["nombre_dia"] = dim_fecha["dia_semana"].map(dias_semana)
+    # La fecha como texto dd/mm/aaaa
     dim_fecha["fecha_texto"] = dim_fecha["fecha"].dt.strftime("%d/%m/%Y")
+    # Anio y mes como texto aaaa-mm
     dim_fecha["anio_mes"] = dim_fecha["fecha"].dt.strftime("%Y-%m")
     # Anio fiscal de Adventure Works: va de julio a junio y lleva el anio en que termina
     dim_fecha["anio_fiscal"] = dim_fecha["anio"] + (dim_fecha["mes"] >= 7).astype(int)
+    # Trimestre fiscal (julio a septiembre es el 1)
     dim_fecha["trimestre_fiscal"] = ((dim_fecha["mes"] - 7) % 12) // 3 + 1
+    # Sabado o domingo
     dim_fecha["es_fin_semana"] = dim_fecha["dia_semana"] >= 5
     # Festivos de Estados Unidos, donde queda la sede de Adventure Works
     festivos = holidays.US(years=range(fecha_inicio.year, fecha_fin.year + 1))
+    # Si el dia es festivo
     dim_fecha["es_festivo"] = dim_fecha["fecha"].dt.date.map(lambda d: d in festivos)
+    # Nombre del festivo ("No aplica" si no lo es)
     dim_fecha["nombre_festivo"] = dim_fecha["fecha"].dt.date.map(
+        # (continuacion) busca el nombre del festivo
         lambda d: festivos.get(d, "No aplica"))
+    # La fecha queda solo con el dia
     dim_fecha["fecha"] = dim_fecha["fecha"].dt.date
+    # Agrega la columna de control y devuelve la dimension
     return agregar_fecha_carga(dim_fecha)
 
 

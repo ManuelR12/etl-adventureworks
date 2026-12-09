@@ -164,7 +164,8 @@ def escribir_tabla(tabla_pg, columnas):
         "\t\tmode: import",
         "\t\tsource =",
         "\t\t\t\tlet",
-        f'\t\t\t\t    Origen = PostgreSQL.Database("{SERVIDOR}", "{BASE}"),',
+        # sin columnas de relacion: las llaves foraneas de la bodega forman un ciclo al actualizar
+        f'\t\t\t\t    Origen = PostgreSQL.Database("{SERVIDOR}", "{BASE}", [CreateNavigationProperties=false]),',
         f'\t\t\t\t    Tabla = Origen{{[Schema="public", Item="{tabla_pg}"]}}[Data]',
         "\t\t\t\tin",
         "\t\t\t\t    Tabla",

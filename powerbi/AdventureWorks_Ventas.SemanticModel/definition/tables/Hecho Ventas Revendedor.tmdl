@@ -329,7 +329,7 @@ table 'Hecho Ventas Revendedor'
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure", [CreateNavigationProperties=false]),
 				    Tabla = Origen{[Schema="public", Item="hecho_ventas_revendedor"]}[Data]
 				in
 				    Tabla

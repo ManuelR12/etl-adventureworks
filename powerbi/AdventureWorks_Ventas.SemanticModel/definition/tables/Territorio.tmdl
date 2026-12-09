@@ -61,7 +61,7 @@ table Territorio
 		mode: import
 		source =
 				let
-				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure", [CreateNavigationProperties=false]),
 				    Tabla = Origen{[Schema="public", Item="dim_territorio"]}[Data]
 				in
 				    Tabla

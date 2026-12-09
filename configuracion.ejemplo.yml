@@ -1,0 +1,30 @@
+# configuracion.ejemplo.yml : copie este archivo como configuracion.yml y ponga sus datos
+# Base ORIGEN: la transaccional (OLTP) de Adventure Works, en SQL Server
+origen:
+  motor: sqlserver
+  servidor: localhost\SQLEXPRESS
+  base_datos: AdventureWorks2025
+  usuario: sa
+  contrasena: "su_contrasena"
+  driver: ODBC Driver 17 for SQL Server
+
+# Base DESTINO: la bodega de datos, en PostgreSQL (empieza vacia)
+bodega:
+  motor: postgres
+  servidor: localhost
+  puerto: 5432
+  base_datos: bodega_adventure
+  usuario: postgres
+  contrasena: "su_contrasena"
+
+# Bodega de Microsoft (AdventureWorksDW2025): solo se usa para comparar resultados
+validacion:
+  motor: sqlserver
+  servidor: localhost\SQLEXPRESS
+  base_datos: AdventureWorksDW2025
+  usuario: sa
+  contrasena: "su_contrasena"
+  driver: ODBC Driver 17 for SQL Server
+
+# true = cargar todo aunque no haya ventas nuevas en el origen
+forzar_carga: false

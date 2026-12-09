@@ -1,0 +1,14 @@
+# Librerias del ETL
+pandas
+sqlalchemy
+# Conector de PostgreSQL (la bodega)
+psycopg2-binary
+# Conector de SQL Server (el origen)
+pyodbc
+# Leer configuracion.yml
+pyyaml
+# Festivos para la dimension fecha
+holidays
+# Modulo de visualizacion
+streamlit
+matplotlib

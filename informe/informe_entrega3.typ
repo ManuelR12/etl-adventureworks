@@ -507,7 +507,6 @@ En la página _Reporte detallado_ cada año se puede abrir para ver sus categor�
   El reporte está publicado en el servicio Power BI y se puede abrir en el navegador: #link(enlace-powerbi)[ver el reporte publicado]. Para verlo hay que iniciar sesión con una cuenta que tenga acceso a él.
 ]
 
-Además del reporte en Power BI, la carpeta `visualizacion` tiene un tablero hecho con Streamlit (`streamlit run visualizacion/app.py`) que lee la misma bodega. Tiene las mismas vistas por canal y un generador de reportes: se escogen el data mart, las dimensiones para agrupar (por ejemplo, año y categoría), las medidas y los filtros de año, grupo de territorio y categoría, y el resultado se descarga en un archivo CSV.
 
 // ============================================================================
 = Conclusiones

@@ -5,7 +5,7 @@ from sqlalchemy import inspect, text
 from etl.conexion import CARPETA_PROYECTO
 
 # Tablas de la bodega: primero los hechos, porque dependen de las dimensiones
-TABLAS_BODEGA = ["hecho_ventas_internet", "hecho_ventas_revendedor", "dim_fecha",
+TABLAS_BODEGA = ["hecho_ventas_internet", "hecho_ventas_revendedor", "trans_venta", "dim_fecha",
                  "dim_producto", "dim_cliente", "dim_revendedor", "dim_empleado",
                  "dim_territorio", "dim_promocion", "dim_moneda"]
 

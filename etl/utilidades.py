@@ -16,6 +16,17 @@ def verificar(nombre, valor_origen, valor_bodega, tolerancia=0):
     return iguales
 
 
+def contar_filas(conexion, nombre_tabla):
+    # Cuenta las filas de una tabla de la bodega
+    return consultar_valor(conexion, f"SELECT COUNT(*) FROM {nombre_tabla}")
+
+
+def verificar_conteo(filas_origen, conexion_bodega, nombre_tabla):
+    # Filas de entrada contra filas de salida: no se debe perder ni duplicar nada
+    return verificar(f"{nombre_tabla} filas", filas_origen,
+                     contar_filas(conexion_bodega, nombre_tabla))
+
+
 def verificar_carga(conexion_origen, conexion_bodega):
     # Regla: no se puede perder ninguna venta ni ningun peso
     resultados = []

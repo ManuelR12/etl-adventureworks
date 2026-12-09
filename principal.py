@@ -39,26 +39,30 @@ def ejecutar_etl():
     dim_moneda = transformar.transformar_monedas(extraer.extraer_monedas(origen))
     cargar.cargar_tabla(dim_moneda, "dim_moneda", bodega)
 
-    # 4. Ventas: se extraen y se separan en Internet y revendedores
-    print("-- Ventas --")
-    internet, revendedor = transformar.preparar_ventas(extraer.extraer_ventas(origen))
+    # 4. Tabla auxiliar: todas las lineas de pedido juntas en trans_venta
+    print("-- Lineas de pedido (trans_venta) --")
+    ventas = extraer.extraer_ventas(origen)
+    total_origen = len(ventas["Sales.SalesOrderDetail"])
+    trans_venta = transformar.transformar_trans_venta(ventas)
+    cargar.cargar_tabla(trans_venta, "trans_venta", bodega)
 
     # 5. Dimension fecha con el rango exacto de las ventas
-    inicio, fin = transformar.rango_de_fechas(internet, revendedor)
+    inicio, fin = transformar.rango_de_fechas(trans_venta)
     dim_fecha = transformar.crear_dim_fecha(inicio, fin)
     cargar.cargar_tabla(dim_fecha, "dim_fecha", bodega)
 
     # 6. Hechos: las llaves subrogadas se leen de la bodega
     print("-- Hechos --")
-    dims = extraer.extraer_dimensiones_bodega(bodega)
-    hecho_internet = transformar.transformar_hecho_internet(internet, dims)
+    tablas_bodega = extraer.extraer_para_hechos(bodega)
+    hecho_internet = transformar.transformar_hecho_internet(tablas_bodega)
     cargar.cargar_tabla(hecho_internet, "hecho_ventas_internet", bodega)
-    hecho_revendedor = transformar.transformar_hecho_revendedor(revendedor, dims)
+    hecho_revendedor = transformar.transformar_hecho_revendedor(tablas_bodega)
     cargar.cargar_tabla(hecho_revendedor, "hecho_ventas_revendedor", bodega)
 
     # 7. Verificacion: no se debe perder ninguna venta
     print("-- Verificacion contra el origen --")
-    if utilidades.verificar_carga(origen, bodega):
+    conteo_ok = utilidades.verificar_conteo(total_origen, bodega, "trans_venta")
+    if utilidades.verificar_carga(origen, bodega) and conteo_ok:
         print("=== ETL TERMINADO: todas las tablas cargadas y verificadas ===")
     else:
         print("=== ETL TERMINADO CON ALERTAS: revisar los mensajes de arriba ===")

@@ -9,6 +9,3 @@ pyodbc
 pyyaml
 # Festivos para la dimension fecha
 holidays
-# Modulo de visualizacion
-streamlit
-matplotlib

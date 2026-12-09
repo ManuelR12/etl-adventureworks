@@ -1,0 +1,72 @@
+relationship dfd3ce1e-e262-4fb6-bddd-d246010dba5f
+	fromColumn: 'Hecho Ventas Internet'.key_fecha_pedido
+	toColumn: Fecha.key_dim_fecha
+
+relationship 522462a3-a639-469a-8542-256f5ebf8f44
+	isActive: false
+	fromColumn: 'Hecho Ventas Internet'.key_fecha_vencimiento
+	toColumn: Fecha.key_dim_fecha
+
+relationship f3c54aa7-8dfc-45c1-967c-af4836d73b16
+	isActive: false
+	fromColumn: 'Hecho Ventas Internet'.key_fecha_envio
+	toColumn: Fecha.key_dim_fecha
+
+relationship 902d80b8-8d96-4b89-8276-bd9c2e27a746
+	fromColumn: 'Hecho Ventas Internet'.key_dim_producto
+	toColumn: Producto.key_dim_producto
+
+relationship 84441272-8915-4a7e-8c9f-c598bc13eb5b
+	fromColumn: 'Hecho Ventas Internet'.key_dim_promocion
+	toColumn: Promoción.key_dim_promocion
+
+relationship b4b3ca21-a572-4132-9465-de2c6f51eb95
+	fromColumn: 'Hecho Ventas Internet'.key_dim_moneda
+	toColumn: Moneda.key_dim_moneda
+
+relationship 098ea272-a72c-4d52-9863-28afa1af66cd
+	fromColumn: 'Hecho Ventas Internet'.key_dim_territorio
+	toColumn: Territorio.key_dim_territorio
+
+relationship ad39c247-67fc-42f2-8cba-592dce675804
+	fromColumn: 'Hecho Ventas Revendedor'.key_fecha_pedido
+	toColumn: Fecha.key_dim_fecha
+
+relationship 14d0a71c-51b6-4ba8-abcc-1144553f2c43
+	isActive: false
+	fromColumn: 'Hecho Ventas Revendedor'.key_fecha_vencimiento
+	toColumn: Fecha.key_dim_fecha
+
+relationship ecfd64e1-d729-4305-a0b6-9170cceeae2b
+	isActive: false
+	fromColumn: 'Hecho Ventas Revendedor'.key_fecha_envio
+	toColumn: Fecha.key_dim_fecha
+
+relationship 0edbed13-73c2-4adb-a8cf-523b1a6e4f1e
+	fromColumn: 'Hecho Ventas Revendedor'.key_dim_producto
+	toColumn: Producto.key_dim_producto
+
+relationship 9624da63-b0d8-4869-bf8e-6cde3ea3a515
+	fromColumn: 'Hecho Ventas Revendedor'.key_dim_promocion
+	toColumn: Promoción.key_dim_promocion
+
+relationship 0845db5d-b756-47cd-a880-b7c07add14e8
+	fromColumn: 'Hecho Ventas Revendedor'.key_dim_moneda
+	toColumn: Moneda.key_dim_moneda
+
+relationship 1132ec49-2b85-4374-8a9b-ec2b9c0e781e
+	fromColumn: 'Hecho Ventas Revendedor'.key_dim_territorio
+	toColumn: Territorio.key_dim_territorio
+
+relationship 9b118475-c148-48d4-b949-c772a26d63cd
+	fromColumn: 'Hecho Ventas Internet'.key_dim_cliente
+	toColumn: Cliente.key_dim_cliente
+
+relationship 7d906435-0cac-4046-aeea-a2867923d404
+	fromColumn: 'Hecho Ventas Revendedor'.key_dim_revendedor
+	toColumn: Revendedor.key_dim_revendedor
+
+relationship 58a16ff7-0c55-4b78-83d8-e380558a39eb
+	fromColumn: 'Hecho Ventas Revendedor'.key_dim_empleado
+	toColumn: Empleado.key_dim_empleado
+

@@ -1,0 +1,26 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-CO
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Fecha", "Producto", "Cliente", "Revendedor", "Empleado", "Territorio", "Promoción", "Moneda", "Hecho Ventas Internet", "Hecho Ventas Revendedor"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Fecha
+ref table Producto
+ref table Cliente
+ref table Revendedor
+ref table Empleado
+ref table Territorio
+ref table Promoción
+ref table Moneda
+ref table 'Hecho Ventas Internet'
+ref table 'Hecho Ventas Revendedor'
+

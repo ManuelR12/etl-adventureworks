@@ -1,0 +1,255 @@
+table Cliente
+	lineageTag: 74238d81-0cf9-4076-8685-b97be63d0b6b
+
+	column key_dim_cliente
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c0a5519d-4854-44e8-a0a9-54fc0fd290a8
+		summarizeBy: none
+		sourceColumn: key_dim_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Id cliente'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 56e9caac-07f6-428b-a2a0-53481038098d
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número cuenta'
+		dataType: string
+		lineageTag: 04a8bd09-0f85-4ffb-b258-db33e11bb190
+		summarizeBy: none
+		sourceColumn: numero_cuenta
+
+		annotation SummarizationSetBy = Automatic
+
+	column Titulo
+		dataType: string
+		lineageTag: 03685c35-23ab-4dfa-8238-b59508593123
+		summarizeBy: none
+		sourceColumn: titulo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: d9b6064b-c1b3-45c7-a674-4230b61d8b2d
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Segundo nombre'
+		dataType: string
+		lineageTag: d60e4a63-8ac5-4d69-a25d-07f59994f5cb
+		summarizeBy: none
+		sourceColumn: segundo_nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Apellido
+		dataType: string
+		lineageTag: 663a5522-9781-463e-af9d-a071cdf03a0b
+		summarizeBy: none
+		sourceColumn: apellido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre completo'
+		dataType: string
+		lineageTag: e9d80c38-275f-4d1a-a460-b94380465312
+		summarizeBy: none
+		sourceColumn: nombre_completo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Correo
+		dataType: string
+		lineageTag: 901f4eb4-2c3a-49de-84cd-96fafaa188f6
+		summarizeBy: none
+		sourceColumn: correo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Teléfono
+		dataType: string
+		lineageTag: 5d15ff7f-4149-407d-80db-6025d14dfd57
+		summarizeBy: none
+		sourceColumn: telefono
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha nacimiento'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 432eba82-e75a-4a44-a799-9f6a4251d9d3
+		summarizeBy: none
+		sourceColumn: fecha_nacimiento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Estado civil'
+		dataType: string
+		lineageTag: bdba2c0b-8200-43fd-b99a-098347d5b8c8
+		summarizeBy: none
+		sourceColumn: estado_civil
+
+		annotation SummarizationSetBy = Automatic
+
+	column Género
+		dataType: string
+		lineageTag: 21e48ec4-ca42-4f4b-8800-af4c84671e68
+		summarizeBy: none
+		sourceColumn: genero
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ingreso anual'
+		dataType: string
+		lineageTag: a8508765-b939-4078-b2cc-6dee14cf61f4
+		summarizeBy: none
+		sourceColumn: ingreso_anual
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total hijos'
+		dataType: int64
+		formatString: 0
+		lineageTag: e2b5a666-281e-4954-aaed-b2ddab0c5733
+		summarizeBy: none
+		sourceColumn: total_hijos
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hijos en casa'
+		dataType: int64
+		formatString: 0
+		lineageTag: f22f3c62-f780-41fe-b856-87f3f29c7730
+		summarizeBy: none
+		sourceColumn: hijos_en_casa
+
+		annotation SummarizationSetBy = Automatic
+
+	column Educación
+		dataType: string
+		lineageTag: 8044041b-dcd7-48b4-8df2-41732e343835
+		summarizeBy: none
+		sourceColumn: educacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ocupación
+		dataType: string
+		lineageTag: f1d171f2-8f6d-4bcc-bf30-b3b4dbfeec69
+		summarizeBy: none
+		sourceColumn: ocupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Propietario vivienda'
+		dataType: boolean
+		lineageTag: 16d99fb8-dd6d-4f40-b0ce-5cd70fd26cd8
+		summarizeBy: none
+		sourceColumn: propietario_vivienda
+
+		annotation SummarizationSetBy = Automatic
+
+	column Carros
+		dataType: int64
+		formatString: 0
+		lineageTag: c054aeee-f701-4d6a-a77d-532be7deacca
+		summarizeBy: none
+		sourceColumn: carros
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Distancia trabajo'
+		dataType: string
+		lineageTag: 8391a5d8-4dd4-43c3-a586-88afdf4f4e35
+		summarizeBy: none
+		sourceColumn: distancia_trabajo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha primera compra'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 623a71cb-b947-4cd0-99a9-af3b4761ff9b
+		summarizeBy: none
+		sourceColumn: fecha_primera_compra
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Dirección
+		dataType: string
+		lineageTag: a508416c-ee17-4ecc-a074-a8b1d9c0b07b
+		summarizeBy: none
+		sourceColumn: direccion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ciudad
+		dataType: string
+		lineageTag: d9848f79-67ed-4ef4-b99d-673e354ee216
+		summarizeBy: none
+		sourceColumn: ciudad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Código postal'
+		dataType: string
+		lineageTag: 8965d617-03f7-48fa-8e37-c8c417d8e53a
+		summarizeBy: none
+		sourceColumn: codigo_postal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado provincia'
+		dataType: string
+		lineageTag: 12aacb55-38d0-4aae-aade-3febd4a7db46
+		summarizeBy: none
+		sourceColumn: estado_provincia
+
+		annotation SummarizationSetBy = Automatic
+
+	column País
+		dataType: string
+		lineageTag: 2fd10751-fbc5-431a-b863-7fef7eba7d41
+		summarizeBy: none
+		sourceColumn: pais
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 06a10087-eb81-4265-b81a-f48fd9e409fd
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Cliente = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_cliente"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

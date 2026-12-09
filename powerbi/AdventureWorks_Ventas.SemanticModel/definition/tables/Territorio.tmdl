@@ -1,0 +1,70 @@
+table Territorio
+	lineageTag: d693b863-5ab3-41c1-868a-1d7e3b641539
+
+	column key_dim_territorio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 86772ab8-94ea-45c9-9a24-dddfb045a544
+		summarizeBy: none
+		sourceColumn: key_dim_territorio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Id territorio'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4598af53-cfea-457d-b16b-13dccaefc758
+		summarizeBy: none
+		sourceColumn: id_territorio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Región
+		dataType: string
+		lineageTag: 979576e2-1dbc-4ca1-9478-916f7941c01b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column País
+		dataType: string
+		lineageTag: cb3eadbe-059c-406d-acc5-635aa081f377
+		summarizeBy: none
+		sourceColumn: pais
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: 739d3579-48cf-44aa-a6e2-c8bacc4e976a
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 1e0a04db-e2b3-4b8f-803c-0c9b8af47d4a
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Territorio = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_territorio"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

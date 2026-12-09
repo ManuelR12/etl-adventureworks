@@ -1,0 +1,158 @@
+table Empleado
+	lineageTag: 0808f50a-6faa-425b-aa30-8a4ba9c36516
+
+	column key_dim_empleado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3627401b-50d5-4e00-8f87-46f980cf73a1
+		summarizeBy: none
+		sourceColumn: key_dim_empleado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Id empleado'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17ddc851-6099-47d6-a687-5e0afd634dc0
+		summarizeBy: none
+		sourceColumn: id_empleado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número identificación'
+		dataType: string
+		lineageTag: 8a9e66c1-7856-40f8-85c8-e3a3e41fb43f
+		summarizeBy: none
+		sourceColumn: numero_identificacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: 243c228f-74aa-4bb0-b005-0dae4cfac171
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Apellido
+		dataType: string
+		lineageTag: 5d046f50-f793-4d69-acd5-5f13f0970644
+		summarizeBy: none
+		sourceColumn: apellido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre completo'
+		dataType: string
+		lineageTag: 62ac74b1-b866-4315-bd33-ae2cba7fecd1
+		summarizeBy: none
+		sourceColumn: nombre_completo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cargo
+		dataType: string
+		lineageTag: dd2657f7-93b9-43d0-82e0-ac7120f1d740
+		summarizeBy: none
+		sourceColumn: cargo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha nacimiento'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e2152fdf-59f1-4e23-a882-42e8b6e4c71e
+		summarizeBy: none
+		sourceColumn: fecha_nacimiento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Estado civil'
+		dataType: string
+		lineageTag: 7089ff12-adf9-4393-9ae3-d7ec0ffc9c97
+		summarizeBy: none
+		sourceColumn: estado_civil
+
+		annotation SummarizationSetBy = Automatic
+
+	column Género
+		dataType: string
+		lineageTag: 382ac42e-e39b-4348-b777-f468ed5626b7
+		summarizeBy: none
+		sourceColumn: genero
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha contratación'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1ceac4de-184d-4422-9fa6-bab4fe403494
+		summarizeBy: none
+		sourceColumn: fecha_contratacion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Es vendedor'
+		dataType: boolean
+		lineageTag: 8b7a40a9-b648-4763-a0d5-d2b9dc46ffde
+		summarizeBy: none
+		sourceColumn: es_vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Territorio vendedor'
+		dataType: string
+		lineageTag: b6d67689-fb49-4766-82d2-36870bb250c5
+		summarizeBy: none
+		sourceColumn: territorio_vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cuota ventas'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5a2256cc-6521-4124-befe-c50d4d0f7eed
+		summarizeBy: none
+		sourceColumn: cuota_ventas
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Porcentaje comisión'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f1cc1065-0731-4965-973b-06143279a21e
+		summarizeBy: none
+		sourceColumn: porcentaje_comision
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 5bc5be75-de72-4216-9e9f-37412c2ab6d8
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Empleado = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_empleado"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

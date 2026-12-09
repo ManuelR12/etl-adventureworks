@@ -1,0 +1,179 @@
+table Fecha
+	lineageTag: 9c1ce1ab-e86f-4849-9b78-e699211ae016
+	dataCategory: Time
+
+	column key_dim_fecha
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 39e619de-60fe-47c6-9a1d-4ced298fb29b
+		summarizeBy: none
+		sourceColumn: key_dim_fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: bbbf9a7d-234f-4e33-966e-fecce491622c
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Año
+		dataType: int64
+		formatString: 0
+		lineageTag: a084d02c-9860-4aba-97c8-1ecfcd7c3820
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ad4902c-3946-44b3-8f99-b5c2c5a0908f
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Día
+		dataType: int64
+		formatString: 0
+		lineageTag: b5f86128-057c-4451-ba89-027b7dd6c742
+		summarizeBy: none
+		sourceColumn: dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: bd9c1c79-7159-497c-99d2-f0c76ebe8bb9
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d9a3f5b-4664-4518-8f03-8eec739302f4
+		summarizeBy: none
+		sourceColumn: semestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número día semana'
+		dataType: int64
+		formatString: 0
+		lineageTag: bb2207aa-05bd-4014-95a6-d7291afff9be
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre del mes'
+		dataType: string
+		lineageTag: 9a0665b5-18ba-4cab-b212-242a52dd366e
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Día de la semana'
+		dataType: string
+		lineageTag: cfea3d2e-544e-4baf-b456-c6307be4295c
+		summarizeBy: none
+		sourceColumn: nombre_dia
+		sortByColumn: 'Número día semana'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha texto'
+		dataType: string
+		lineageTag: 9e1e7c2f-a762-43ba-969f-fade7057c926
+		summarizeBy: none
+		sourceColumn: fecha_texto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Año-mes
+		dataType: string
+		lineageTag: 219272e1-d847-4ff4-a67a-77f402cd7c25
+		summarizeBy: none
+		sourceColumn: anio_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Año fiscal'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7669a4a7-0f55-4b89-aefa-57ce1d37683a
+		summarizeBy: none
+		sourceColumn: anio_fiscal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trimestre fiscal'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a49f526-f7ea-47ac-aaf9-5637cd4bf8e0
+		summarizeBy: none
+		sourceColumn: trimestre_fiscal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Es fin de semana'
+		dataType: boolean
+		lineageTag: 5bea5c97-0097-411b-ac77-ffb3aeebfd26
+		summarizeBy: none
+		sourceColumn: es_fin_semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Es festivo'
+		dataType: boolean
+		lineageTag: b6759d02-c172-494a-89ca-d63e0ac0c8c9
+		summarizeBy: none
+		sourceColumn: es_festivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre festivo'
+		dataType: string
+		lineageTag: 492d7af1-c85c-4d9a-a8e3-fc364c7fe63a
+		summarizeBy: none
+		sourceColumn: nombre_festivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: e205097a-c85f-47e1-9db5-2c52493a3289
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Fecha = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_fecha"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

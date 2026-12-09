@@ -1,0 +1,338 @@
+table 'Hecho Ventas Internet'
+	lineageTag: c7578a93-3cd4-4bb5-a703-274418d0b30f
+
+	measure 'Ventas Internet' = SUM('Hecho Ventas Internet'[Monto venta])
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 380430a3-a990-4799-8c8a-7cc9125c21dc
+
+	measure 'Costo Internet' = SUM('Hecho Ventas Internet'[Costo total producto])
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 5ef9b7c3-9af5-495f-809b-84add4a3b76a
+
+	measure 'Margen Internet' = [Ventas Internet] - [Costo Internet]
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 448dd0ab-e9ed-4231-91b5-b5570bc1686d
+
+	measure 'Margen % Internet' = DIVIDE([Margen Internet], [Ventas Internet])
+		formatString: 0.0%
+		displayFolder: Internet
+		lineageTag: dd7ed5e9-47c6-49be-8ca5-cb72d7a80a71
+
+	measure 'Pedidos Internet' = DISTINCTCOUNT('Hecho Ventas Internet'[Número pedido])
+		formatString: #,0
+		displayFolder: Internet
+		lineageTag: f377f75f-0532-4ecf-b287-81e78295626c
+
+	measure 'Unidades Internet' = SUM('Hecho Ventas Internet'[Cantidad])
+		formatString: #,0
+		displayFolder: Internet
+		lineageTag: e1e3e8b8-7e6f-424c-9733-8bb107db3b05
+
+	measure 'Venta promedio por pedido Internet' = DIVIDE([Ventas Internet], [Pedidos Internet])
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 47fdc668-92f4-4bbe-bf72-ea9b297ebd4f
+
+	measure 'Descuento Internet' = SUM('Hecho Ventas Internet'[Monto descuento])
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 85989be3-c681-4a0d-aee2-d19d44ee4731
+
+	measure 'Impuesto Internet' = SUM('Hecho Ventas Internet'[Impuesto])
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 110099c6-642d-4599-95ab-2627b2c2e5fc
+
+	measure 'Flete Internet' = SUM('Hecho Ventas Internet'[Flete])
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 2be90352-7c15-4248-86e7-17723379ad16
+
+	measure 'Ventas Internet por fecha de envío' = CALCULATE([Ventas Internet], USERELATIONSHIP('Hecho Ventas Internet'[key_fecha_envio], Fecha[key_dim_fecha]))
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: 92df13ba-2444-497f-aa0f-40f6aa0f112c
+
+	measure 'Ventas Internet año anterior' = CALCULATE([Ventas Internet], SAMEPERIODLASTYEAR(Fecha[Fecha]))
+		formatString: \$#,0
+		displayFolder: Internet
+		lineageTag: fdd4b8e9-f6fc-412e-96cf-c041076391d2
+
+	measure 'Crecimiento % Internet' = DIVIDE([Ventas Internet] - [Ventas Internet año anterior], [Ventas Internet año anterior])
+		formatString: 0.0%
+		displayFolder: Internet
+		lineageTag: a775134f-fa86-496d-a618-57680c41c649
+
+	measure 'Clientes Internet' = DISTINCTCOUNT('Hecho Ventas Internet'[key_dim_cliente])
+		formatString: #,0
+		displayFolder: Internet
+		lineageTag: 5b5c0925-9c32-44c7-8e3b-546c5dcd56ed
+
+	measure 'Ventas totales' = [Ventas Internet] + [Ventas Revendedores]
+		formatString: \$#,0
+		displayFolder: Totales
+		lineageTag: 6686bffe-c899-4d45-99ce-4a105e29f936
+
+	measure 'Margen total' = [Margen Internet] + [Margen Revendedores]
+		formatString: \$#,0
+		displayFolder: Totales
+		lineageTag: 437308cb-b01e-4409-9b0b-b734850a4b60
+
+	measure 'Pedidos totales' = [Pedidos Internet] + [Pedidos Revendedores]
+		formatString: #,0
+		displayFolder: Totales
+		lineageTag: 8435ae10-e76e-4c9e-8c6e-ecfa82e5fd74
+
+	measure '% ventas Internet' = DIVIDE([Ventas Internet], [Ventas totales])
+		formatString: 0.0%
+		displayFolder: Totales
+		lineageTag: 35add4be-a9ca-4535-993d-6a1ce1623410
+
+	column key_hecho_ventas_internet
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2231de66-8807-4f0e-a04e-6126f9fcee0a
+		summarizeBy: none
+		sourceColumn: key_hecho_ventas_internet
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_dim_producto
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 968b414f-04f3-409b-b573-0c6da040f2d2
+		summarizeBy: none
+		sourceColumn: key_dim_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_fecha_pedido
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8671169c-4928-4755-ab82-117a4f2725f7
+		summarizeBy: none
+		sourceColumn: key_fecha_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_fecha_vencimiento
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 32afed9a-4e21-41cb-99a8-dbadadbc0c65
+		summarizeBy: none
+		sourceColumn: key_fecha_vencimiento
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_fecha_envio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e06a7dee-6f08-4a78-b454-4d6c4c377611
+		summarizeBy: none
+		sourceColumn: key_fecha_envio
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_dim_cliente
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 47ba2082-6cd1-4e84-8bd5-a8a5b0e9e128
+		summarizeBy: none
+		sourceColumn: key_dim_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_dim_promocion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 98459256-c37e-4d54-913e-d39bc918d28e
+		summarizeBy: none
+		sourceColumn: key_dim_promocion
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_dim_moneda
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f10c02b9-0baf-45a8-9bb4-8f019bdd32a6
+		summarizeBy: none
+		sourceColumn: key_dim_moneda
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_dim_territorio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 806a5835-7b0a-436e-b077-17df673ab5e2
+		summarizeBy: none
+		sourceColumn: key_dim_territorio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número pedido'
+		dataType: string
+		lineageTag: d0c79a4b-5771-4e5d-9dd3-96ff9cab38b3
+		summarizeBy: none
+		sourceColumn: numero_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número línea'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ddd1c12-f1df-4505-ad31-280fcd68dbcf
+		summarizeBy: none
+		sourceColumn: numero_linea
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número revisión'
+		dataType: int64
+		formatString: 0
+		lineageTag: b8b59150-5f11-47f4-b4bb-e2b625a5e3de
+		summarizeBy: none
+		sourceColumn: numero_revision
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número guía'
+		dataType: string
+		lineageTag: 286a386e-271a-4e71-8237-1bc94cadf215
+		summarizeBy: none
+		sourceColumn: numero_guia
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número orden compra'
+		dataType: string
+		lineageTag: a378814d-3411-4bb4-90c5-b696dcd91313
+		summarizeBy: none
+		sourceColumn: numero_orden_compra
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cantidad
+		dataType: int64
+		formatString: 0
+		lineageTag: b63d628b-111e-4a4d-8549-e41b4dac6f07
+		summarizeBy: none
+		sourceColumn: cantidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Precio unitario'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 06a522bc-f987-4d33-9991-870084a3949c
+		summarizeBy: sum
+		sourceColumn: precio_unitario
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monto extendido'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ae7cb636-2766-41ae-b1e0-4d2ad7a396f3
+		summarizeBy: sum
+		sourceColumn: monto_extendido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Porcentaje descuento'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 80b7e0b2-fc03-4382-86ad-86f097a2666e
+		summarizeBy: sum
+		sourceColumn: porcentaje_descuento
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monto descuento'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 812f57e4-509c-4023-a513-8615be88a815
+		summarizeBy: sum
+		sourceColumn: monto_descuento
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Costo estandar producto'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 36e795c9-878c-4962-9287-f3cf2178c9c4
+		summarizeBy: sum
+		sourceColumn: costo_estandar_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Costo total producto'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: eb7ec957-18b7-4a25-b295-105dfa26ebec
+		summarizeBy: sum
+		sourceColumn: costo_total_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monto venta'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1e164340-2540-46af-9d55-2109d525753f
+		summarizeBy: sum
+		sourceColumn: monto_venta
+
+		annotation SummarizationSetBy = Automatic
+
+	column Impuesto
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c649d08a-9956-4446-a24c-e78970ece966
+		summarizeBy: sum
+		sourceColumn: impuesto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Flete
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c6308bb6-fda9-40dd-8cb7-8ad43665bf72
+		summarizeBy: sum
+		sourceColumn: flete
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: c975869e-d024-47b1-8d51-2594fb811166
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Hecho Ventas Internet' = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="hecho_ventas_internet"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

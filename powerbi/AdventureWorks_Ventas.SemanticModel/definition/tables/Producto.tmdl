@@ -1,0 +1,208 @@
+table Producto
+	lineageTag: 0da2b401-8f87-4c72-ac4f-e5e085ef1713
+
+	column key_dim_producto
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1afdd0fa-7a48-410a-8652-42d68abb2942
+		summarizeBy: none
+		sourceColumn: key_dim_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Id producto'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78f1dcef-d1cd-446e-b78e-a729ebe902b6
+		summarizeBy: none
+		sourceColumn: id_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número producto'
+		dataType: string
+		lineageTag: 5934d985-8a38-4ca1-a349-1a5a3ba133ef
+		summarizeBy: none
+		sourceColumn: numero_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: 1a04aa26-236e-4e49-bf6d-cdd8c27d8e44
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Color
+		dataType: string
+		lineageTag: a95feed9-301a-4bdd-9f63-d37dae1066de
+		summarizeBy: none
+		sourceColumn: color
+
+		annotation SummarizationSetBy = Automatic
+
+	column Talla
+		dataType: string
+		lineageTag: 78816410-a99d-4759-9a85-34cd88c5062c
+		summarizeBy: none
+		sourceColumn: talla
+
+		annotation SummarizationSetBy = Automatic
+
+	column Línea
+		dataType: string
+		lineageTag: 0d192dee-90ef-4383-978b-028819aa48a4
+		summarizeBy: none
+		sourceColumn: linea
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clase
+		dataType: string
+		lineageTag: 55712870-97da-4eaf-8daa-5b1b736e9b3d
+		summarizeBy: none
+		sourceColumn: clase
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estilo
+		dataType: string
+		lineageTag: 555067e2-4297-4e2d-8ae9-fe5831935b4d
+		summarizeBy: none
+		sourceColumn: estilo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Modelo
+		dataType: string
+		lineageTag: d9de2449-1f1e-4c66-95ae-ad4d1416d621
+		summarizeBy: none
+		sourceColumn: modelo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategoría
+		dataType: string
+		lineageTag: 09534272-e9c8-4059-a904-62651a69b273
+		summarizeBy: none
+		sourceColumn: subcategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoría
+		dataType: string
+		lineageTag: 043dd5a8-218b-4a40-8584-b8bc43f710d8
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Costo estandar'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6dc01431-c46c-4e3f-8b44-5e0a92f806c8
+		summarizeBy: sum
+		sourceColumn: costo_estandar
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Precio lista'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: eee04bbe-a8d0-4c53-b106-9ba56accead2
+		summarizeBy: sum
+		sourceColumn: precio_lista
+
+		annotation SummarizationSetBy = Automatic
+
+	column Peso
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f6448e12-81b5-4286-af35-a400224575f3
+		summarizeBy: sum
+		sourceColumn: peso
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unidad peso'
+		dataType: string
+		lineageTag: 6dc31e35-9238-4fb3-9c90-054f229c4171
+		summarizeBy: none
+		sourceColumn: unidad_peso
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dias fabricación'
+		dataType: int64
+		formatString: 0
+		lineageTag: 583c2e7e-e6a3-4999-94ac-7b0e82516a08
+		summarizeBy: none
+		sourceColumn: dias_fabricacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Se fabrica'
+		dataType: boolean
+		lineageTag: 3c262505-17f5-47d6-9829-325e699f5695
+		summarizeBy: none
+		sourceColumn: se_fabrica
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha inicio venta'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3c3142d5-6922-43c0-9b6c-e934ae290f81
+		summarizeBy: none
+		sourceColumn: fecha_inicio_venta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Fecha fin venta'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 897dc13f-a87e-4e89-8920-af917f97aaab
+		summarizeBy: none
+		sourceColumn: fecha_fin_venta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Estado
+		dataType: string
+		lineageTag: d2dece87-195c-4a90-8fc3-ffdec65e432c
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 131dcc44-ed13-4c1b-b7a8-63d53fd9a24e
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Producto = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_producto"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,179 @@
+table Revendedor
+	lineageTag: 984e6c6c-ebf1-41cc-bd3a-f2b12610bbd0
+
+	column key_dim_revendedor
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8fe4b63c-9462-4182-bbca-5f140844d9e2
+		summarizeBy: none
+		sourceColumn: key_dim_revendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Id revendedor'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ceb0f658-c7d8-4ca9-bc38-d4c307b7e639
+		summarizeBy: none
+		sourceColumn: id_revendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: cf184599-19f0-40c9-baf2-4f785d78e5c0
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tipo negocio'
+		dataType: string
+		lineageTag: b8b2d4e2-ab00-44a4-b6da-74cee43c2aa2
+		summarizeBy: none
+		sourceColumn: tipo_negocio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Especialidad
+		dataType: string
+		lineageTag: 572893a3-9697-4f70-bac7-120c6805015a
+		summarizeBy: none
+		sourceColumn: especialidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Año apertura'
+		dataType: int64
+		formatString: 0
+		lineageTag: b9a7075b-4510-4869-bce6-1f8c1f8105c1
+		summarizeBy: none
+		sourceColumn: anio_apertura
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ventas anuales'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ea7adcaa-783f-4707-87a1-9b027b747c74
+		summarizeBy: none
+		sourceColumn: ventas_anuales
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ingresos anuales'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b5d25150-7208-44c1-a363-7ed9942a627c
+		summarizeBy: none
+		sourceColumn: ingresos_anuales
+
+		annotation SummarizationSetBy = Automatic
+
+	column Banco
+		dataType: string
+		lineageTag: 0e533c72-d2aa-4d4a-b17c-f3d56dde6b98
+		summarizeBy: none
+		sourceColumn: banco
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pies cuadrados'
+		dataType: int64
+		formatString: 0
+		lineageTag: 37e6558c-8129-4a79-9315-1445b6784a3e
+		summarizeBy: none
+		sourceColumn: pies_cuadrados
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número empleados'
+		dataType: int64
+		formatString: 0
+		lineageTag: 44558f8e-68a5-454c-9ef9-dfe9d2b950b3
+		summarizeBy: none
+		sourceColumn: numero_empleados
+
+		annotation SummarizationSetBy = Automatic
+
+	column Marcas
+		dataType: string
+		lineageTag: b3a234d8-c70a-4943-8c9f-a6e5ea329e1f
+		summarizeBy: none
+		sourceColumn: marcas
+
+		annotation SummarizationSetBy = Automatic
+
+	column Internet
+		dataType: string
+		lineageTag: 1a255d69-6efc-4541-af66-f097425a7e3b
+		summarizeBy: none
+		sourceColumn: internet
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dirección
+		dataType: string
+		lineageTag: 855ee2e8-34b4-4eb4-b617-2165b5205435
+		summarizeBy: none
+		sourceColumn: direccion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ciudad
+		dataType: string
+		lineageTag: 5cef4f69-af09-4285-872f-1614846691d5
+		summarizeBy: none
+		sourceColumn: ciudad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Código postal'
+		dataType: string
+		lineageTag: 38249fb2-1283-4160-bd43-438d2111168a
+		summarizeBy: none
+		sourceColumn: codigo_postal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado provincia'
+		dataType: string
+		lineageTag: 2c42bd14-71db-44c4-b3f5-792c1c31ddd2
+		summarizeBy: none
+		sourceColumn: estado_provincia
+
+		annotation SummarizationSetBy = Automatic
+
+	column País
+		dataType: string
+		lineageTag: 60ed2766-e154-4f0a-9384-eabde8c34805
+		summarizeBy: none
+		sourceColumn: pais
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 2cbb2fab-f589-4a08-8f6a-6215299cb507
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Revendedor = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_revendedor"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

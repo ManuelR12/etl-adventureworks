@@ -1,0 +1,52 @@
+table Moneda
+	lineageTag: c80065e2-0630-42a6-84ea-86b092a9d4c4
+
+	column key_dim_moneda
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 45873a41-4387-4b15-ba2f-337e8e0a8bdc
+		summarizeBy: none
+		sourceColumn: key_dim_moneda
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Código moneda'
+		dataType: string
+		lineageTag: cf9bb43e-1aef-4d78-95cc-d1385a9ce682
+		summarizeBy: none
+		sourceColumn: codigo_moneda
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: 804e79f4-f3db-4aa5-8a48-b7a101ccd02d
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: c19e7b2f-6a69-45c6-8a71-3bfdddb3fefb
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Moneda = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_moneda"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

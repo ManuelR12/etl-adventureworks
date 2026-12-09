@@ -1,0 +1,119 @@
+table Promoción
+	lineageTag: 318ccd73-6edc-403a-a396-c8e20f42ddd9
+
+	column key_dim_promocion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f149b674-4376-4454-9f1a-66346189f242
+		summarizeBy: none
+		sourceColumn: key_dim_promocion
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Id promoción'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 371a68e7-e1c8-409c-8927-f2f1512bd36c
+		summarizeBy: none
+		sourceColumn: id_promocion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Descripción
+		dataType: string
+		lineageTag: 6b95d385-2cb6-4b5a-95e6-5675b8cc6b42
+		summarizeBy: none
+		sourceColumn: descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Porcentaje descuento'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: be2989f5-a9c2-4300-ba85-7fb23a003e78
+		summarizeBy: sum
+		sourceColumn: porcentaje_descuento
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo
+		dataType: string
+		lineageTag: cc503ff7-d063-4ae5-a7b8-30c435411eda
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoría
+		dataType: string
+		lineageTag: 762c615d-5e13-4b59-a9e2-2a68f6f7f385
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha inicio'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cd8d6659-07b5-4d2b-ba38-07537e5b4f12
+		summarizeBy: none
+		sourceColumn: fecha_inicio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Fecha fin'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2395e062-a7e5-4ba0-8535-43e8ad8efcda
+		summarizeBy: none
+		sourceColumn: fecha_fin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Cantidad mínima'
+		dataType: int64
+		formatString: 0
+		lineageTag: c0d2f581-79e3-42ae-9929-8318390951dd
+		summarizeBy: none
+		sourceColumn: cantidad_minima
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cantidad máxima'
+		dataType: int64
+		formatString: 0
+		lineageTag: d41939a7-29b4-45d4-bd8c-b13be42019ab
+		summarizeBy: none
+		sourceColumn: cantidad_maxima
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha carga'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 88fcb704-e63e-4e2b-84fe-806f92497501
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Promoción = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database("localhost", "bodega_adventure"),
+				    Tabla = Origen{[Schema="public", Item="dim_promocion"]}[Data]
+				in
+				    Tabla
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Datos de conexion locales (tienen contrasenas): copiar configuracion.ejemplo.yml
+configuracion.yml
+
+# Archivos locales de Power BI
+powerbi/publicar_powerbi.log
+powerbi/*_respaldo.pbix

@@ -101,6 +101,16 @@ table 'Hecho Ventas Internet'
 
 		annotation SummarizationSetBy = Automatic
 
+	column key_trans_venta
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e355261b-7b69-4e8c-9a97-4daf6fb89edd
+		summarizeBy: none
+		sourceColumn: key_trans_venta
+
+		annotation SummarizationSetBy = Automatic
+
 	column key_dim_producto
 		dataType: int64
 		isHidden

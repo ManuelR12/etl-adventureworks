@@ -1,0 +1,176 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "name": "0ba25efb7ca2400e8898",
+  "position": {
+    "x": 20,
+    "y": 95,
+    "z": 3000,
+    "width": 1240,
+    "height": 615,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fecha"
+                    }
+                  },
+                  "Property": "Año"
+                }
+              },
+              "queryRef": "Fecha.Año",
+              "nativeQueryRef": "Año"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Producto"
+                    }
+                  },
+                  "Property": "Categoría"
+                }
+              },
+              "queryRef": "Producto.Categoría",
+              "nativeQueryRef": "Categoría"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Producto"
+                    }
+                  },
+                  "Property": "Subcategoría"
+                }
+              },
+              "queryRef": "Producto.Subcategoría",
+              "nativeQueryRef": "Subcategoría"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hecho Ventas Internet"
+                    }
+                  },
+                  "Property": "Ventas Internet"
+                }
+              },
+              "queryRef": "Hecho Ventas Internet.Ventas Internet",
+              "nativeQueryRef": "Ventas Internet"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hecho Ventas Internet"
+                    }
+                  },
+                  "Property": "Unidades Internet"
+                }
+              },
+              "queryRef": "Hecho Ventas Internet.Unidades Internet",
+              "nativeQueryRef": "Unidades Internet"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hecho Ventas Revendedor"
+                    }
+                  },
+                  "Property": "Ventas Revendedores"
+                }
+              },
+              "queryRef": "Hecho Ventas Revendedor.Ventas Revendedores",
+              "nativeQueryRef": "Ventas Revendedores"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hecho Ventas Revendedor"
+                    }
+                  },
+                  "Property": "Unidades Revendedores"
+                }
+              },
+              "queryRef": "Hecho Ventas Revendedor.Unidades Revendedores",
+              "nativeQueryRef": "Unidades Revendedores"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hecho Ventas Internet"
+                    }
+                  },
+                  "Property": "Ventas totales"
+                }
+              },
+              "queryRef": "Hecho Ventas Internet.Ventas totales",
+              "nativeQueryRef": "Ventas totales"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hecho Ventas Internet"
+                    }
+                  },
+                  "Property": "Margen total"
+                }
+              },
+              "queryRef": "Hecho Ventas Internet.Margen total",
+              "nativeQueryRef": "Margen total"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ventas por año, categoría y subcategoría'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

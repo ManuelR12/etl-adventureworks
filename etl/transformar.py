@@ -315,132 +315,286 @@ def crear_dim_fecha(fecha_inicio, fecha_fin):
 
 
 # ------------------------------------------------------------
-# Ventas: de pedido (encabezado + detalle) a una fila por linea
+# Tabla auxiliar trans_venta: todas las lineas de pedido juntas
 # ------------------------------------------------------------
 
-def preparar_ventas(tablas):
+# Columnas de trans_venta, en el orden de crear_tablas.sql
+COLUMNAS_TRANS_VENTA = ["numero_pedido", "numero_linea", "canal", "numero_revision",
+                        # (continuacion de la lista de columnas)
+                        "numero_guia", "numero_orden_compra", "fecha_pedido",
+                        # (continuacion de la lista de columnas)
+                        "fecha_vencimiento", "fecha_envio", "id_producto", "id_cliente",
+                        # (continuacion de la lista de columnas)
+                        "id_revendedor", "id_empleado", "id_promocion", "id_territorio",
+                        # (continuacion de la lista de columnas)
+                        "codigo_moneda", "cantidad", "precio_unitario",
+                        # (continuacion de la lista de columnas)
+                        "porcentaje_descuento", "monto_linea", "costo_estandar",
+                        # (continuacion de la lista de columnas)
+                        "subtotal_pedido", "impuesto_pedido", "flete_pedido"]
+
+
+# Une encabezado y detalle de los pedidos: una fila por cada linea de pedido
+def transformar_trans_venta(tablas):
+    # Encabezado de los pedidos (un registro por pedido)
     encabezado = tablas["Sales.SalesOrderHeader"].copy()
+    # Detalle de los pedidos (un registro por linea)
     detalle = tablas["Sales.SalesOrderDetail"].copy()
-    # Numero de linea dentro de cada pedido (1, 2, 3...), en el orden del detalle
+    # Ordenamos las lineas de cada pedido en el orden en que se registraron
     detalle = detalle.sort_values(["SalesOrderID", "SalesOrderDetailID"])
+    # Numero de linea dentro de cada pedido: 1, 2, 3...
     detalle["numero_linea"] = detalle.groupby("SalesOrderID").cumcount() + 1
-    # Cada linea recibe los datos de su pedido
+    # Cada linea recibe los datos de su pedido (left: no se pierde ninguna linea)
     ventas = detalle.merge(encabezado, on="SalesOrderID", how="left", validate="many_to_one")
-    # Moneda: sale de la tasa de cambio del pedido; sin tasa, el pedido es en dolares
+    # Tasas de cambio: de ahi sale la moneda del pedido
     tasas = tablas["Sales.CurrencyRate"]
+    # Cada linea recibe la tasa de cambio de su pedido
     ventas = ventas.merge(tasas, on="CurrencyRateID", how="left", validate="many_to_one")
+    # Moneda del pedido; si el pedido no tiene tasa de cambio, es en dolares
     ventas["codigo_moneda"] = ventas["ToCurrencyCode"].str.strip().fillna("USD")
-    # Revendedor: el cliente del pedido apunta a una tienda (StoreID)
+    # Clientes: el de un revendedor apunta a una tienda (StoreID)
     clientes = tablas["Sales.Customer"][["CustomerID", "StoreID"]]
+    # Cada linea recibe la tienda de su cliente (vacia si es una persona)
     ventas = ventas.merge(clientes, on="CustomerID", how="left", validate="many_to_one")
-    # Costo estandar del producto vigente en la fecha del pedido (historico de costos)
+    # Historico de costos de los productos
     historico = tablas["Production.ProductCostHistory"]
+    # Juntamos cada linea con todos los costos que ha tenido su producto
     con_costo = ventas[["SalesOrderDetailID", "ProductID", "OrderDate"]].merge(
+        # (continuacion) inner: solo las parejas linea-costo que existen
         historico, on="ProductID", how="inner")
+    # El costo vigente es el que empezo antes del pedido y no habia terminado
     vigente = (con_costo["OrderDate"] >= con_costo["StartDate"]) & (
+        # (continuacion) sin fecha de fin, o con fin despues del pedido
         con_costo["EndDate"].isna() | (con_costo["OrderDate"] <= con_costo["EndDate"]))
+    # Dejamos un solo costo vigente por linea
     con_costo = con_costo[vigente].drop_duplicates(subset="SalesOrderDetailID")
+    # Cada linea recibe su costo vigente (left: la linea se queda aunque no tenga)
     ventas = ventas.merge(con_costo[["SalesOrderDetailID", "StandardCost"]],
+                          # (continuacion) una linea tiene un solo costo vigente
                           on="SalesOrderDetailID", how="left", validate="one_to_one")
-    # Si no hay costo historico para esa fecha, se usa el costo actual del producto
+    # Costo actual de cada producto, para las lineas sin costo vigente
     costo_actual = tablas["Production.Product"][["ProductID", "StandardCost"]].rename(
+        # (continuacion) se renombra para no chocar con el costo historico
         columns={"StandardCost": "costo_actual"})
+    # Cada linea recibe el costo actual de su producto
     ventas = ventas.merge(costo_actual, on="ProductID", how="left", validate="many_to_one")
-    ventas["costo_estandar_producto"] = ventas["StandardCost"].fillna(ventas["costo_actual"])
-    # Medidas
-    ventas["cantidad"] = ventas["OrderQty"]
-    ventas["precio_unitario"] = ventas["UnitPrice"]
-    ventas["monto_extendido"] = (ventas["OrderQty"] * ventas["UnitPrice"]).round(4)
-    ventas["porcentaje_descuento"] = ventas["UnitPriceDiscount"]
-    ventas["monto_descuento"] = (ventas["monto_extendido"] * ventas["UnitPriceDiscount"]).round(4)
-    ventas["costo_total_producto"] = (ventas["costo_estandar_producto"]
-                                      * ventas["OrderQty"]).round(4)
-    ventas["monto_venta"] = ventas["LineTotal"].round(4)
-    # El impuesto y el flete vienen por pedido: se reparten entre las lineas
-    # segun el peso de cada linea en el subtotal del pedido
-    peso_linea = ventas["LineTotal"] / ventas["SubTotal"]
-    ventas["impuesto"] = (ventas["TaxAmt"] * peso_linea).round(4)
-    ventas["flete"] = (ventas["Freight"] * peso_linea).round(4)
+    # Costo de la linea: el historico, o el actual si no hay historico
+    ventas["costo_estandar"] = ventas["StandardCost"].fillna(ventas["costo_actual"])
+    # Canal: OnlineOrderFlag verdadero es Internet; falso, revendedor
+    ventas["canal"] = ventas["OnlineOrderFlag"].map({True: "internet", False: "revendedor"})
+    # Pasamos los nombres del origen a los nombres de la bodega
     ventas = ventas.rename(columns={
+        # Numeros del documento (seran dimensiones degeneradas)
         "SalesOrderNumber": "numero_pedido", "RevisionNumber": "numero_revision",
-        "CarrierTrackingNumber": "numero_guia", "PurchaseOrderNumber": "numero_orden_compra"})
+        # Numero de guia y orden de compra del cliente
+        "CarrierTrackingNumber": "numero_guia", "PurchaseOrderNumber": "numero_orden_compra",
+        # Las tres fechas del pedido
+        "OrderDate": "fecha_pedido", "DueDate": "fecha_vencimiento", "ShipDate": "fecha_envio",
+        # Codigos naturales de producto, cliente y tienda
+        "ProductID": "id_producto", "CustomerID": "id_cliente", "StoreID": "id_revendedor",
+        # Codigos naturales de vendedor, promocion y territorio
+        "SalesPersonID": "id_empleado", "SpecialOfferID": "id_promocion",
+        # (continuacion de los codigos)
+        "TerritoryID": "id_territorio",
+        # Datos de la linea
+        "OrderQty": "cantidad", "UnitPrice": "precio_unitario",
+        # Descuento y valor de la linea
+        "UnitPriceDiscount": "porcentaje_descuento", "LineTotal": "monto_linea",
+        # Totales del pedido (se reparten entre sus lineas en el hecho)
+        "SubTotal": "subtotal_pedido", "TaxAmt": "impuesto_pedido", "Freight": "flete_pedido"})
+    # Los pedidos sin numero de guia quedan con un texto claro
     ventas["numero_guia"] = ventas["numero_guia"].fillna("Sin dato")
+    # Los pedidos sin orden de compra quedan con un texto claro
     ventas["numero_orden_compra"] = ventas["numero_orden_compra"].fillna("Sin dato")
-    # Pedidos por Internet (OnlineOrderFlag = 1) y a revendedores (= 0)
-    internet = ventas[ventas["OnlineOrderFlag"] == True].copy()
-    revendedor = ventas[ventas["OnlineOrderFlag"] == False].copy()
-    return internet, revendedor
+    # Las tres fechas quedan solo con el dia (sin hora)
+    for columna in ["fecha_pedido", "fecha_vencimiento", "fecha_envio"]:
+        # Convertimos cada fecha a dia
+        ventas[columna] = a_fecha(ventas[columna])
+    # Los codigos que pueden venir vacios quedan como enteros que admiten vacios
+    for columna in ["id_cliente", "id_revendedor", "id_empleado"]:
+        # Convertimos cada codigo a entero
+        ventas[columna] = a_entero(ventas[columna])
+    # Dejamos solo las columnas de trans_venta y reiniciamos el indice
+    trans_venta = ventas[COLUMNAS_TRANS_VENTA].reset_index(drop=True)
+    # Agregamos la columna de control y devolvemos la tabla
+    return agregar_fecha_carga(trans_venta)
 
 
-def rango_de_fechas(internet, revendedor):
-    # Primera y ultima fecha entre pedido, vencimiento y envio
-    columnas = ["OrderDate", "DueDate", "ShipDate"]
-    todas = pd.concat([internet[columnas], revendedor[columnas]])
-    return todas.min().min().date(), todas.max().max().date()
+# Rango de dias que debe cubrir dim_fecha segun las ventas
+def rango_de_fechas(trans_venta):
+    # Las tres fechas de cada linea
+    columnas = ["fecha_pedido", "fecha_vencimiento", "fecha_envio"]
+    # Pasamos las tres columnas a tipo fecha de pandas
+    fechas = trans_venta[columnas].apply(pd.to_datetime)
+    # Devolvemos la primera y la ultima fecha de las tres columnas
+    return fechas.min().min().date(), fechas.max().max().date()
 
 
+# ------------------------------------------------------------
+# Tablas de hechos: trans_venta conectada a sus dimensiones
+# ------------------------------------------------------------
+
+# Medidas de los dos hechos
 MEDIDAS = ["cantidad", "precio_unitario", "monto_extendido", "porcentaje_descuento",
+           # (continuacion de la lista de medidas)
            "monto_descuento", "costo_estandar_producto", "costo_total_producto",
+           # (continuacion de la lista de medidas)
            "monto_venta", "impuesto", "flete"]
+# Dimensiones degeneradas: numeros del documento que se guardan en el hecho
 DEGENERADAS = ["numero_pedido", "numero_linea", "numero_revision", "numero_guia",
+               # (continuacion de la lista)
                "numero_orden_compra"]
 
 
+# Cambia el codigo natural del hecho por la llave subrogada de la dimension
 def traer_llave(hecho, dimension, columna_hecho, columna_dimension, llave, nombre_llave=None):
-    # Cambia el codigo natural del hecho por la llave subrogada de la dimension.
-    # how="left": ninguna venta se pierde; validate: la dimension no puede tener repetidos
+    # De la dimension solo se necesitan la llave subrogada y el codigo natural
     pareja = dimension[[llave, columna_dimension]].rename(
+        # (continuacion) se renombran para que coincidan con el hecho
         columns={llave: nombre_llave or llave, columna_dimension: columna_hecho})
+    # left: ninguna venta se pierde; validate: la dimension no puede tener repetidos
     return hecho.merge(pareja, on=columna_hecho, how="left", validate="many_to_one")
 
 
-def poner_llaves_comunes(ventas, dims):
-    hecho = ventas.copy()
-    # Fecha: dimension de rol, se usa tres veces
-    fechas = dims["dim_fecha"][["key_dim_fecha", "fecha"]].copy()
-    fechas["fecha"] = pd.to_datetime(fechas["fecha"])
-    for columna, nombre in [("OrderDate", "key_fecha_pedido"),
-                            ("DueDate", "key_fecha_vencimiento"),
-                            ("ShipDate", "key_fecha_envio")]:
-        hecho[columna] = pd.to_datetime(hecho[columna]).dt.normalize()
-        hecho = traer_llave(hecho, fechas, columna, "fecha", "key_dim_fecha", nombre)
-    hecho = traer_llave(hecho, dims["dim_producto"], "ProductID", "id_producto",
-                        "key_dim_producto")
-    hecho = traer_llave(hecho, dims["dim_promocion"], "SpecialOfferID", "id_promocion",
-                        "key_dim_promocion")
-    hecho = traer_llave(hecho, dims["dim_moneda"], "codigo_moneda", "codigo_moneda",
-                        "key_dim_moneda")
-    hecho = traer_llave(hecho, dims["dim_territorio"], "TerritoryID", "id_territorio",
-                        "key_dim_territorio")
+# Calcula las medidas de cada linea a partir de los datos de trans_venta
+def calcular_medidas(hecho):
+    # Columnas numericas de trans_venta que se usan en las cuentas
+    numericas = ["precio_unitario", "porcentaje_descuento", "monto_linea", "costo_estandar",
+                 # (continuacion de la lista)
+                 "subtotal_pedido", "impuesto_pedido", "flete_pedido"]
+    # Cada columna se convierte a numero decimal
+    for columna in numericas:
+        # pd.to_numeric deja el valor como numero
+        hecho[columna] = pd.to_numeric(hecho[columna])
+    # Valor antes del descuento: cantidad por precio unitario
+    hecho["monto_extendido"] = (hecho["cantidad"] * hecho["precio_unitario"]).round(4)
+    # Valor del descuento: monto extendido por porcentaje de descuento
+    hecho["monto_descuento"] = (hecho["monto_extendido"]
+                                # (continuacion) por el porcentaje de la linea
+                                * hecho["porcentaje_descuento"]).round(4)
+    # Costo unitario del producto en la fecha del pedido
+    hecho["costo_estandar_producto"] = hecho["costo_estandar"]
+    # Costo de la linea: costo unitario por cantidad
+    hecho["costo_total_producto"] = (hecho["costo_estandar"] * hecho["cantidad"]).round(4)
+    # Valor de la venta: el total de la linea despues del descuento
+    hecho["monto_venta"] = hecho["monto_linea"].round(4)
+    # Peso de la linea dentro del subtotal del pedido
+    peso_linea = hecho["monto_linea"] / hecho["subtotal_pedido"]
+    # El impuesto del pedido se reparte entre sus lineas segun su peso
+    hecho["impuesto"] = (hecho["impuesto_pedido"] * peso_linea).round(4)
+    # El flete del pedido se reparte de la misma forma
+    hecho["flete"] = (hecho["flete_pedido"] * peso_linea).round(4)
+    # Devolvemos el hecho con sus medidas
     return hecho
 
 
+# Trae las llaves de las dimensiones que comparten los dos hechos
+def poner_llaves_comunes(ventas, tablas):
+    # Copia para no modificar la tabla original
+    hecho = ventas.copy()
+    # Dimension fecha: solo la llave y el dia
+    fechas = tablas["dim_fecha"][["key_dim_fecha", "fecha"]].copy()
+    # El dia como fecha de pandas, para poder unir
+    fechas["fecha"] = pd.to_datetime(fechas["fecha"])
+    # La fecha es dimension de rol: se usa tres veces, cada una con su propia llave
+    for columna, nombre in [("fecha_pedido", "key_fecha_pedido"),
+                            # (continuacion) fecha de vencimiento
+                            ("fecha_vencimiento", "key_fecha_vencimiento"),
+                            # (continuacion) fecha de envio
+                            ("fecha_envio", "key_fecha_envio")]:
+        # La fecha de la venta como fecha de pandas, sin hora
+        hecho[columna] = pd.to_datetime(hecho[columna]).dt.normalize()
+        # Trae la llave de dim_fecha para esta fecha
+        hecho = traer_llave(hecho, fechas, columna, "fecha", "key_dim_fecha", nombre)
+    # Llave del producto
+    hecho = traer_llave(hecho, tablas["dim_producto"], "id_producto", "id_producto",
+                        # (continuacion) nombre de la llave
+                        "key_dim_producto")
+    # Llave de la promocion
+    hecho = traer_llave(hecho, tablas["dim_promocion"], "id_promocion", "id_promocion",
+                        # (continuacion) nombre de la llave
+                        "key_dim_promocion")
+    # Llave de la moneda
+    hecho = traer_llave(hecho, tablas["dim_moneda"], "codigo_moneda", "codigo_moneda",
+                        # (continuacion) nombre de la llave
+                        "key_dim_moneda")
+    # Llave del territorio
+    hecho = traer_llave(hecho, tablas["dim_territorio"], "id_territorio", "id_territorio",
+                        # (continuacion) nombre de la llave
+                        "key_dim_territorio")
+    # Devolvemos el hecho con las llaves comunes
+    return hecho
+
+
+# Deja solo llaves, dimensiones degeneradas y medidas
 def terminar_hecho(hecho, llaves):
-    # Deja solo llaves, dimensiones degeneradas y medidas
+    # Seleccionamos las columnas del hecho
     hecho = hecho[llaves + DEGENERADAS + MEDIDAS].copy()
+    # Las llaves quedan como enteros que admiten vacios
     for columna in llaves:
+        # Convertimos cada llave a Int64
         hecho[columna] = hecho[columna].astype("Int64")
+    # Ordenamos por pedido y linea, y reiniciamos el indice
     hecho = hecho.sort_values(["numero_pedido", "numero_linea"]).reset_index(drop=True)
+    # Agregamos la columna de control y devolvemos el hecho
     return agregar_fecha_carga(hecho)
 
 
-def transformar_hecho_internet(internet, dims):
-    hecho = poner_llaves_comunes(internet, dims)
-    hecho = traer_llave(hecho, dims["dim_cliente"], "CustomerID", "id_cliente",
+# Hecho ventas por Internet: las lineas de Internet de trans_venta, con sus llaves
+def transformar_hecho_internet(tablas):
+    # Lineas de trans_venta (ya con su llave key_trans_venta) del canal Internet
+    trans_venta = tablas["trans_venta"]
+    # Nos quedamos solo con las ventas por Internet
+    hecho = trans_venta[trans_venta["canal"] == "internet"].copy()
+    # El cliente como entero, igual que en la dimension
+    hecho["id_cliente"] = a_entero(hecho["id_cliente"])
+    # Medidas de cada linea
+    hecho = calcular_medidas(hecho)
+    # Llaves de fecha, producto, promocion, moneda y territorio
+    hecho = poner_llaves_comunes(hecho, tablas)
+    # Llave del cliente
+    hecho = traer_llave(hecho, tablas["dim_cliente"], "id_cliente", "id_cliente",
+                        # (continuacion) nombre de la llave
                         "key_dim_cliente")
-    llaves = ["key_dim_producto", "key_fecha_pedido", "key_fecha_vencimiento",
-              "key_fecha_envio", "key_dim_cliente", "key_dim_promocion", "key_dim_moneda",
-              "key_dim_territorio"]
+    # Llaves del hecho, en el orden de crear_tablas.sql
+    llaves = ["key_trans_venta", "key_dim_producto", "key_fecha_pedido",
+              # (continuacion de la lista de llaves)
+              "key_fecha_vencimiento", "key_fecha_envio", "key_dim_cliente",
+              # (continuacion de la lista de llaves)
+              "key_dim_promocion", "key_dim_moneda", "key_dim_territorio"]
+    # Devolvemos el hecho listo
     return terminar_hecho(hecho, llaves)
 
 
-def transformar_hecho_revendedor(revendedor, dims):
-    hecho = poner_llaves_comunes(revendedor, dims)
-    hecho = traer_llave(hecho, dims["dim_revendedor"], "StoreID", "id_revendedor",
+# Hecho ventas a revendedores: las lineas de revendedores de trans_venta, con sus llaves
+def transformar_hecho_revendedor(tablas):
+    # Lineas de trans_venta (ya con su llave key_trans_venta)
+    trans_venta = tablas["trans_venta"]
+    # Nos quedamos solo con las ventas a revendedores
+    hecho = trans_venta[trans_venta["canal"] == "revendedor"].copy()
+    # La tienda y el vendedor como enteros, igual que en sus dimensiones
+    for columna in ["id_revendedor", "id_empleado"]:
+        # Convertimos cada codigo a entero
+        hecho[columna] = a_entero(hecho[columna])
+    # Medidas de cada linea
+    hecho = calcular_medidas(hecho)
+    # Llaves de fecha, producto, promocion, moneda y territorio
+    hecho = poner_llaves_comunes(hecho, tablas)
+    # Llave del revendedor (la tienda)
+    hecho = traer_llave(hecho, tablas["dim_revendedor"], "id_revendedor", "id_revendedor",
+                        # (continuacion) nombre de la llave
                         "key_dim_revendedor")
-    hecho = traer_llave(hecho, dims["dim_empleado"], "SalesPersonID", "id_empleado",
+    # Llave del empleado (el vendedor)
+    hecho = traer_llave(hecho, tablas["dim_empleado"], "id_empleado", "id_empleado",
+                        # (continuacion) nombre de la llave
                         "key_dim_empleado")
-    llaves = ["key_dim_producto", "key_fecha_pedido", "key_fecha_vencimiento",
-              "key_fecha_envio", "key_dim_revendedor", "key_dim_empleado",
-              "key_dim_promocion", "key_dim_moneda", "key_dim_territorio"]
+    # Llaves del hecho, en el orden de crear_tablas.sql
+    llaves = ["key_trans_venta", "key_dim_producto", "key_fecha_pedido",
+              # (continuacion de la lista de llaves)
+              "key_fecha_vencimiento", "key_fecha_envio", "key_dim_revendedor",
+              # (continuacion de la lista de llaves)
+              "key_dim_empleado", "key_dim_promocion", "key_dim_moneda",
+              # (continuacion de la lista de llaves)
+              "key_dim_territorio"]
+    # Devolvemos el hecho listo
     return terminar_hecho(hecho, llaves)

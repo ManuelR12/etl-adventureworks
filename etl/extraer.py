@@ -114,10 +114,10 @@ def extraer_ventas(conexion_origen):
                           conexion_origen)
 
 
-def extraer_dimensiones_bodega(conexion_bodega):
+def extraer_para_hechos(conexion_bodega):
     # Los hechos necesitan las llaves subrogadas que puso PostgreSQL,
-    # por eso estas tablas se leen de la BODEGA y no del origen
-    nombres = ["dim_fecha", "dim_producto", "dim_cliente", "dim_revendedor",
+    # por eso trans_venta y las dimensiones se leen de la BODEGA y no del origen
+    nombres = ["trans_venta", "dim_fecha", "dim_producto", "dim_cliente", "dim_revendedor",
                "dim_empleado", "dim_territorio", "dim_promocion", "dim_moneda"]
     tablas = {}
     for nombre in nombres:

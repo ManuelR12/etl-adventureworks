@@ -7,7 +7,7 @@ Un ETL en Python lee la base operacional **AdventureWorks2025** (SQL Server) y c
 - **Ventas por Internet** (`hecho_ventas_internet`)
 - **Ventas a revendedores** (`hecho_ventas_revendedor`)
 
-Los resultados se ven en un reporte de **Power BI**.
+Los resultados se ven en un reporte de **Power BI**, que es el módulo de visualización de la entrega, y también en un tablero de **Streamlit**.
 
 ## Qué se necesita
 
@@ -34,7 +34,9 @@ Los resultados se ven en un reporte de **Power BI**.
    ```
    python validar_contra_dw.py
    ```
-5. Para ver los datos, abra `powerbi/AdventureWorks_Ventas.pbix` en Power BI Desktop y pulse *Actualizar*. La primera vez pide el usuario y la contraseña de PostgreSQL.
+5. Para ver los datos:
+   - **Power BI:** abra `powerbi/AdventureWorks_Ventas.pbix` en Power BI Desktop y pulse *Actualizar*. La primera vez pide el usuario y la contraseña de PostgreSQL.
+   - **Streamlit:** ejecute `streamlit run visualizacion/app.py` y abra http://localhost:8501, o haga doble clic en `Abrir tablero de ventas.vbs`.
 
 ## Estructura
 
@@ -50,6 +52,7 @@ Los resultados se ven en un reporte de **Power BI**.
 │   ├── transformar.py          T: dimensiones, trans_venta y los dos hechos
 │   ├── cargar.py               L: crea, vacía y llena la bodega
 │   └── utilidades.py           verificación y detección de datos nuevos
+├── visualizacion/app.py        tablero de Streamlit
 └── powerbi/                    reporte de Power BI (.pbix y proyecto .pbip)
 ```
 
